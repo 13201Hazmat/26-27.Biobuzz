@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.data.Calc;
 import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
+import org.firstinspires.ftc.teamcode.mechanisms.Limelight;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -42,6 +43,7 @@ public class HazmatRobot implements NextRobot {
 	private final Transfer transfer;
 	private Turret turret;
 	private final Launcher launcher;
+	private final Limelight limelight;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
@@ -75,6 +77,7 @@ public class HazmatRobot implements NextRobot {
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
+		limelight = new Limelight();
 	}
 
 	public Drivetrain getDrivetrain() {
@@ -95,6 +98,10 @@ public class HazmatRobot implements NextRobot {
 
 	public Launcher getLauncher() {
 		return launcher;
+	}
+
+	public Limelight getLimelight() {
+		return limelight;
 	}
 
 	public Follower getFollower() {
@@ -123,7 +130,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, drivetrain, launcher, turret);
+		return Set.of(intake, transfer, drivetrain, launcher, turret, limelight);
 	}
 
 	public void toggleManualTransfer() {
