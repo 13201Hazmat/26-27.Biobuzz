@@ -1,10 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.testop;
 
-import static com.pedropathing.ivy.commands.Commands.instant;
-
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
-import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.robot.opmode.NextUtility;
 import dev.nextftc.robot.triggers.CommandGamepad;
@@ -37,7 +34,7 @@ public class LimelightTestOp extends NextOpMode {
     public void periodic() {
         telemetry.addData("Limelight State", robot.getLimelight().getLimelightState());
         telemetry.addData("April Tag ID", robot.getLimelight().getCurrentId());
+        telemetry.addData("Last Valid ID", robot.getLimelight().getCurrId());
         telemetry.update();
     }
-
 }
