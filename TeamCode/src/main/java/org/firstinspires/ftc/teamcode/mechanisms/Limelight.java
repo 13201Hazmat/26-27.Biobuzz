@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 
 import com.pedropathing.ivy.Command;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 
 import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.hardware.webcams.NextLimelight;
@@ -15,13 +17,14 @@ public class Limelight implements Mechanism {
     public enum LimelightState {
         HIVE,
         TRACKING,
-        OFF
+        IDLE
     }
     private static final double HIVE_POS = 1.0;
     private static final double TRACKING_POS = 0.0;
     private static final int HIVE_PIPELINE = 1;
-    private static final int TRACKING_PIPELINE = 1;
-    public LimelightState limelightState;
+    private static final int TRACKING_PIPELINE = 2;
+    private int currId = -1;
+    private LimelightState limelightState;
 
 
     public Limelight() {
@@ -37,8 +40,8 @@ public class Limelight implements Mechanism {
         return instant(() -> this.limelightState = LimelightState.TRACKING);
     }
 
-    public Command off() {
-        return instant(() -> this.limelightState = LimelightState.OFF);
+    public Command idle() {
+        return instant(() -> this.limelightState = LimelightState.IDLE);
     }
 
     public LimelightState getLimelightState() {
@@ -61,30 +64,41 @@ public class Limelight implements Mechanism {
         return instant(() -> limelight.setPipeline(TRACKING_PIPELINE));
     }
 
-    public Command setHive() {
+    private Command setHivePositionAndPipeline() {
         return parallel(setHivePos(), setHivePipeline(), setHiveState());
     }
 
-    public Command setTracking() {
+    private Command setTrackingPositionAndPipeline() {
         return parallel(setTrackingPos(), setTrackingPipeline(), setTrackingState());
     }
 
     public Command init() {
-        return parallel(setHive(), instant(() -> limelight.start()));
+        return parallel(setHivePositionAndPipeline(), instant(() -> limelight.start()));
     }
 
     public Command stop() {
         return instant(limelight::stop);
     }
 
+    public int getCurrentId() {
+        LLResult result = limelight.getLatestResult();
+        for(LLResultTypes.FiducialResult tag: result.getFiducialResults()) {
+            return tag.getFiducialId();
+        }
+        return -1;
+    }
+
     @Override
     public void periodic() {
         if(limelightState == LimelightState.HIVE) {
-            setHive();
+            setHivePositionAndPipeline();
+            if(getCurrentId() > 0) {
+                this.currId = getCurrentId();
+            }
         } else if (limelightState == LimelightState.TRACKING) {
-            setTracking();
+            setTrackingPositionAndPipeline();
         } else {
-            stop();
+
         }
     }
 }
