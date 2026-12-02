@@ -16,8 +16,6 @@ import dev.nextftc.robot.triggers.Trigger;
 @NextUtility(name = "Drivetrain Test")
 public class DrivetrainTest extends NextOpMode {
 	private final HazmatRobot robot;
-	private boolean isFieldCentric = false;
-
 	public DrivetrainTest(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
@@ -35,7 +33,7 @@ public class DrivetrainTest extends NextOpMode {
 			instant(() -> robot.setDebugEnabled(false))
 		);
 
-		gp1.rightBumper().onTrue(instant(() -> isFieldCentric = !isFieldCentric));
+		robot.startRobotCentricDrive(gamepad1);
 	}
 
 	@Override
@@ -45,15 +43,7 @@ public class DrivetrainTest extends NextOpMode {
 		Telemetry.log("Left Stick X Value", gamepad1.left_stick_x);
 		Telemetry.log("Left Stick Y Value", gamepad1.left_stick_y);
 		Telemetry.log("----------------", "---");
-		Telemetry.log(isFieldCentric ? "Field Centric": "Robot Centric", "-");
 		Telemetry.log("Left Trigger", "Debug");
-
-		if (isFieldCentric) {
-			DrivePowers powers = ManualDrive.fieldCentric(-gamepad1.left_stick_x, gamepad1.left_stick_x, gamepad1.right_stick_x, robot.getFollower().pose().heading());
-			ManualDrive.driveOrHold(robot.getFollower(), powers);
-		} else {
-			ManualDrive.driveOrHold(robot.getFollower(), -gamepad1.left_stick_x, gamepad1.left_stick_x, gamepad1.right_stick_x);
-		}
 	}
 
 }
