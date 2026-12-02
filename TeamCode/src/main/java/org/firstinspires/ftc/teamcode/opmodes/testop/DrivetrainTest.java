@@ -33,11 +33,17 @@ public class DrivetrainTest extends NextOpMode {
 			instant(() -> robot.setDebugEnabled(false))
 		);
 
-		robot.startRobotCentricDrive(gamepad1);
 	}
 
 	@Override
 	public void periodic() {
+
+		ManualDrive.driveOrHold(
+				robot.getFollower(),
+				-gamepad1.left_stick_y,
+				-gamepad1.left_stick_x,
+				-gamepad1.right_stick_x
+		);
 		Telemetry.log("Right Stick X Value", gamepad1.right_stick_x);
 		Telemetry.log("Right Stick Y Value", gamepad1.right_stick_y);
 		Telemetry.log("Left Stick X Value", gamepad1.left_stick_x);
