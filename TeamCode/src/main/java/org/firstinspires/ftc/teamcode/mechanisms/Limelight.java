@@ -22,8 +22,8 @@ public class Limelight implements Mechanism {
 
     private static final double HIVE_POS = 1.0;
     private static final double TRACKING_POS = 0.0;
-    private static final int HIVE_PIPELINE = 1;
-    private static final int TRACKING_PIPELINE = 2;
+    private static final int HIVE_PIPELINE = 5;
+    private static final int TRACKING_PIPELINE = 4;
 
     private int currId = -1;
     private LimelightState limelightState = LimelightState.IDLE;
