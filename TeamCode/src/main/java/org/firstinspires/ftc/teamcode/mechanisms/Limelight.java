@@ -6,6 +6,7 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 
+import dev.nextftc.control.geometry.Pose2d;
 import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.hardware.webcams.NextLimelight;
 import dev.nextftc.robot.Mechanism;
@@ -24,8 +25,6 @@ public class Limelight implements Mechanism {
     private static final double TRACKING_POS = 0.0;
     private static final int HIVE_PIPELINE = 0;
     private static final int TRACKING_PIPELINE = 4;
-
-    private int currId = -1;
     private LimelightState limelightState = LimelightState.IDLE;
 
     public Limelight() {
@@ -86,16 +85,17 @@ public class Limelight implements Mechanism {
     }
 
     public int getCurrId() {
-        return currId;
+        return -1;
+    }
+
+    public Pose2d getRelocalizePose() {
+        return limelight.getPedroPose();
     }
 
     @Override
     public void periodic() {
         if (limelightState == LimelightState.HIVE || limelightState == LimelightState.TRACKING) {
-            int id = getCurrentId();
-            if (id > 0) {
-                this.currId = id;
-            }
+
         }
     }
 }

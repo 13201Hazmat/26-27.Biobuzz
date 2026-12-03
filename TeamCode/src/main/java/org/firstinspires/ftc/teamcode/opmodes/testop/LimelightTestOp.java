@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.testop;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
 import dev.nextftc.robot.opmode.NextOpMode;
@@ -28,6 +30,7 @@ public class LimelightTestOp extends NextOpMode {
 
         gp1.rightBumper().onTrue(robot.getLimelight().setHiveState());
         gp1.leftBumper().onTrue(robot.getLimelight().setTrackingState());
+        gp1.x().onTrue(instant(robot::relocalize));
     }
 
     @Override

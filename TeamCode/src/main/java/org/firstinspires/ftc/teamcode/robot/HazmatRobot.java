@@ -27,6 +27,8 @@ import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.transfer.Transfer;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import dev.nextftc.control.geometry.Pose2d;
+
 import java.util.Set;
 
 import dev.nextftc.hardware.RobotController;
@@ -235,6 +237,18 @@ public class HazmatRobot implements NextRobot {
 				launcher.autoSetVelocity(getPose());
 				setIntakeAndTransfer(false);
 				break;
+		}
+	}
+
+	public void relocalize() {
+		Pose2d relocalizePose = limelight.getRelocalizePose();
+		if (relocalizePose != null) {
+			Pose newPose = new Pose(
+				relocalizePose.position.x.getMagnitude(),
+				relocalizePose.position.y.getMagnitude(),
+				relocalizePose.heading.log()
+			);
+			setPose(newPose);
 		}
 	}
 
