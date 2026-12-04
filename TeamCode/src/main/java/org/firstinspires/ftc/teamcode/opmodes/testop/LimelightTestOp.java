@@ -28,16 +28,12 @@ public class LimelightTestOp extends NextOpMode {
 
         robot.getDrivetrain().startDrive(gamepad1);
 
-        gp1.rightBumper().onTrue(robot.getLimelight().setHiveState());
-        gp1.leftBumper().onTrue(robot.getLimelight().setTrackingState());
         gp1.x().onTrue(instant(robot::relocalize));
     }
 
     @Override
     public void periodic() {
         telemetry.addData("Limelight State", robot.getLimelight().getLimelightState());
-        telemetry.addData("April Tag ID", robot.getLimelight().getCurrentId());
-        telemetry.addData("Last Valid ID", robot.getLimelight().getCurrId());
         telemetry.update();
     }
 }
