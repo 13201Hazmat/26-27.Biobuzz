@@ -36,4 +36,8 @@ public class ArducamTestOp extends NextOpMode {
         robot.getArducam().debug();
     }
 
+    @Override
+    public void end() {
+        robot.getArducam().stop();
+    }
 }

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.mechanisms.vision;
 
 import android.util.Size;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -21,10 +20,10 @@ import dev.nextftc.telemetry.Telemetry;
 
 public class Arducam implements Mechanism {
     private VisionPortal visionPortal;
-    private AprilTagProcessor processor;
+    private AprilTagProcessor apriltag;
     private List<AprilTagDetection> detectedTags = new ArrayList<>();
     public Arducam() {
-        processor = new AprilTagProcessor.Builder()
+        apriltag = new AprilTagProcessor.Builder()
                 .setDrawTagID(true)
                 .setDrawTagOutline(true)
                 .setDrawAxes(true)
@@ -35,8 +34,10 @@ public class Arducam implements Mechanism {
         visionPortal = new VisionPortal.Builder()
                 .setCamera(RobotController.hardwareMap().get(WebcamName.class, Config.arducamName))
                 .setCameraResolution(new Size(640, 480))
-                .addProcessor(processor)
+                .addProcessor(apriltag)
                 .build();
+
+
     }
 
     public List<AprilTagDetection> getDetectedTags() {
@@ -56,7 +57,7 @@ public class Arducam implements Mechanism {
     }
 
     public void update() {
-        this.detectedTags = processor.getFreshDetections();
+        this.detectedTags = apriltag.getFreshDetections();
     }
 
     public void stop() {
