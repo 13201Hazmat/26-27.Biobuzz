@@ -91,7 +91,9 @@ public class Runnables {
 			launch(),
 			waitMs(1000),
 			intake(paths.cp.startingPose_To_gardenIntakePose()),
-			// launch(),
+			waitMs(1000),
+			move(paths.cp.gardenIntakePose_To_startingPose()),
+			launch(),
 			conditional(
 				goThroughMiddle,
 				// if true go through the middle
@@ -107,8 +109,8 @@ public class Runnables {
 				sequential(
 					decidePath(
 						isFront,
-						paths.leavePoses.midPose_To_frontLeavePose(),
-						paths.leavePoses.midPose_To_backLeavePose()
+						paths.leavePoses.startingPose_To_frontLeavePose(),
+						paths.leavePoses.startingPose_To_backLeavePose()
 					)
 				)
 			)

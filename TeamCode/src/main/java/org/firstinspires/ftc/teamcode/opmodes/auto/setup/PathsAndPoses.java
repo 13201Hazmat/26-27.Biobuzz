@@ -48,6 +48,10 @@ public class PathsAndPoses {
 			return Paths.line(startingPose, gardenIntakePose).linear(startingPose, gardenIntakePose);
 		}
 
+		public final Path gardenIntakePose_To_startingPose() {
+			return Paths.line(gardenIntakePose, startingPose).linear(gardenIntakePose, startingPose);
+		}
+
 		public final Path currentPose_To_frontLeavePose(Pose currPose) {
 			return Paths.line(currPose, frontLeavePose).linear(currPose, frontLeavePose);
 		}

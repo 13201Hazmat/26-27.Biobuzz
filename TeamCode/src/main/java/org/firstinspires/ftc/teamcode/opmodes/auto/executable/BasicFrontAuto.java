@@ -1,13 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto.executable;
 
-import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.BallType;
 import org.firstinspires.ftc.teamcode.data.PoseStorage;
-import org.firstinspires.ftc.teamcode.opmodes.auto.setup.PathsAndPoses;
 import org.firstinspires.ftc.teamcode.opmodes.auto.setup.Runnables;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
@@ -15,11 +12,11 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Front Auto")
-public class BasicAuto extends NextOpMode {
+public class BasicFrontAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;
 	protected Pose startingPose;
-	public BasicAuto(HazmatRobot robot) {
+	public BasicFrontAuto(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
 
