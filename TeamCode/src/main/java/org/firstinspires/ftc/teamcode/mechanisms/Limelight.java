@@ -1,18 +1,14 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import static com.pedropathing.ivy.commands.Commands.instant;
-
 import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 
 import dev.nextftc.control.geometry.Pose2d;
-import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.hardware.webcams.NextLimelight;
 import dev.nextftc.robot.Mechanism;
 
 public class Limelight implements Mechanism {
-    private final NextServo limelightServo = new NextServo("limelightServo");
     private final NextLimelight limelight = new NextLimelight("limelight");
 
     public enum LimelightState {
@@ -21,8 +17,6 @@ public class Limelight implements Mechanism {
         IDLE
     }
 
-    private static final double HIVE_POS = 1.0;
-    private static final double TRACKING_POS = 0.0;
     private static final int HIVE_PIPELINE = 0;
     private static final int TRACKING_PIPELINE = 4;
     private LimelightState limelightState = LimelightState.IDLE;
@@ -34,7 +28,6 @@ public class Limelight implements Mechanism {
     public Command setHiveState() {
         return instant(() -> {
             this.limelightState = LimelightState.HIVE;
-            limelightServo.setPosition(HIVE_POS);
             limelight.setPipeline(HIVE_PIPELINE);
             if (!limelight.isRunning()) {
                 limelight.start();
@@ -45,7 +38,6 @@ public class Limelight implements Mechanism {
     public Command setTrackingState() {
         return instant(() -> {
             this.limelightState = LimelightState.TRACKING;
-            limelightServo.setPosition(TRACKING_POS);
             limelight.setPipeline(TRACKING_PIPELINE);
             if (!limelight.isRunning()) {
                 limelight.start();
