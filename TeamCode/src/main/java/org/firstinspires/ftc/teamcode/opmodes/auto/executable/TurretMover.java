@@ -16,34 +16,34 @@ import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Turret Auto")
 public class TurretMover extends NextOpMode {
-    protected final HazmatRobot robot;
-    public TurretMover(HazmatRobot robot) {
-        super(robot);
-        this.robot = robot;
+	protected final HazmatRobot robot;
+	public TurretMover(HazmatRobot robot) {
+		super(robot);
+		this.robot = robot;
 
-        robot.getFollower();
-    }
+		robot.getFollower();
+	}
 
-    public Command moveTurret() {
-        return instant(() -> robot.getTurret().setTurretAngle(242));
-    }
+	public Command moveTurret() {
+		return instant(() -> robot.getTurret().setTurretAngle(242));
+	}
 
-    @Override
-    public void start() {
-        moveTurret().schedule();
-    }
+	@Override
+	public void start() {
+		moveTurret().schedule();
+	}
 
-    @Override
-    public void disabledPeriodic() {
-        robot.init().schedule();
-    }
+	@Override
+	public void disabledPeriodic() {
+		robot.init().schedule();
+	}
 
-    @Override
-    public void periodic() {
-    }
+	@Override
+	public void periodic() {
+	}
 
-    @Override
-    public void end() {
-        PoseStorage.save(robot.getFollower().pose());
-    }
+	@Override
+	public void end() {
+		PoseStorage.save(robot.getFollower().pose());
+	}
 }

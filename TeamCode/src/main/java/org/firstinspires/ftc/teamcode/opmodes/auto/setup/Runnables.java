@@ -89,9 +89,9 @@ public class Runnables {
 			instant(() -> robot.getTurret().setTurretAngle(242)),
 			waitMs(1000),
 			launch(),
-			waitMs(1000),
+			waitMs(2000),
 			intake(paths.cp.startingPose_To_gardenIntakePose()),
-			waitMs(1000),
+			waitMs(2000),
 			move(paths.cp.gardenIntakePose_To_startingPose()),
 			launch(),
 			conditional(
@@ -116,6 +116,41 @@ public class Runnables {
 			)
 		);
 	}
+
+	public Command preloadFarAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
+		return sequential(
+			instant(() -> robot.getTurret().setTurretAngle(242)),
+			waitMs(1000),
+			launch(),
+			waitMs(2000),
+			intake(paths.cp.startingPose_To_gardenIntakePose()),
+			waitMs(1000),
+			conditional(
+				goThroughMiddle,
+				// if true go through the middle
+				sequential(
+					move(paths.leavePoses.midLeavePoses.midPose_To_midLeavePose()),
+					decidePath(
+						isFront,
+						paths.leavePoses.midLeavePoses.midLeavePose_To_frontLeavePose(),
+						paths.leavePoses.midLeavePoses.midLeavePose_To_backLeavePose()
+					)
+				),
+				// if false dont go through middle
+				sequential(
+					move(paths.leavePoses.gardenIntakePose_To_shootPose()),
+					instant(() -> robot.getTurret().setTurretAngle(10)),
+					launch(),
+					decidePath(
+						isFront,
+						paths.leavePoses.shootPose_To_frontLeavePose(),
+						paths.leavePoses.shootPose_To_backLeavePose()
+					)
+				)
+			)
+		);
+	}
+
 	public Command closeFlowerAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
 		return sequential(
 			// robot.launch(),
