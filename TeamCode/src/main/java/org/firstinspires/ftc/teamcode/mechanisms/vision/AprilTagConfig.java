@@ -245,7 +245,7 @@ public class AprilTagConfig {
 	}
 
 	/** Anything other than WEBCAM or LIMELIGHT falls back to WEBCAM. */
-	static String normalizeMode(String raw) {
+	public static String normalizeMode(String raw) {
 		String m = raw == null ? "" : raw.trim().toUpperCase(java.util.Locale.US);
 		for (String known : MODES) {
 			if (known.equals(m)) {
@@ -320,7 +320,7 @@ public class AprilTagConfig {
 		return n == null || n.isEmpty() ? null : n;
 	}
 
-	static StringBuilder field(StringBuilder sb, String key, String value) {
+	public static StringBuilder field(StringBuilder sb, String key, String value) {
 		sb.append('"').append(key).append("\":");
 		if (value == null) {
 			sb.append("null");
@@ -330,11 +330,11 @@ public class AprilTagConfig {
 		return sb;
 	}
 
-	static StringBuilder field(StringBuilder sb, String key, double value) {
+	public static StringBuilder field(StringBuilder sb, String key, double value) {
 		return field(sb, key, (double) value, 0);
 	}
 
-	static StringBuilder field(StringBuilder sb, String key, double value, int decimals) {
+	public static StringBuilder field(StringBuilder sb, String key, double value, int decimals) {
 		sb.append('"').append(key).append("\":");
 		if (Double.isNaN(value) || Double.isInfinite(value)) {
 			sb.append("null");
@@ -346,7 +346,7 @@ public class AprilTagConfig {
 		return sb;
 	}
 
-	static StringBuilder field(StringBuilder sb, String key, boolean value) {
+	public static StringBuilder field(StringBuilder sb, String key, boolean value) {
 		sb.append('"').append(key).append("\":").append(value);
 		return sb;
 	}

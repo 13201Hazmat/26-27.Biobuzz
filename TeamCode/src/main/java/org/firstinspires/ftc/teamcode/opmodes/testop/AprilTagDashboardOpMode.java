@@ -1011,7 +1011,7 @@ public class AprilTagDashboardOpMode extends OpMode implements AprilTagDashboard
 		}
 
 		sb.append('{');
-		AprilTagConfig.field(sb, "kind", cluster ? "cluster" : "single").append(',');
+		AprilTagConfig.field(sb, "kind", cluster ? true : false).append(',');
 		if (name == null) {
 			sb.append("\"name\":null,");
 		} else {
