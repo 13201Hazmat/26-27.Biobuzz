@@ -28,12 +28,14 @@ public class ArducamTestOp extends NextOpMode {
         CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
         robot.getDrivetrain().startDrive(gamepad1);
-
+        gp1.x().onTrue(robot.relocalize());
     }
 
     @Override
     public void periodic() {
         robot.getArducam().debug();
+        telemetry.addData("POSE", robot.getPose());
+        telemetry.update();
     }
 
     @Override
