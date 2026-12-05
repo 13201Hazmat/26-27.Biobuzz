@@ -124,7 +124,9 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public void setPose(Pose pose) {
-		getFollower().setPose(pose);
+		if (pose != null) {
+			getFollower().setPose(pose);
+		}
 	}
 
 	@NonNull

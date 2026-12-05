@@ -34,8 +34,7 @@ public class ArducamTestOp extends NextOpMode {
     @Override
     public void periodic() {
         robot.getArducam().debug();
-        telemetry.addData("POSE", robot.getPose());
-        telemetry.update();
+        Telemetry.log("POSE", robot.getPose());
     }
 
     @Override

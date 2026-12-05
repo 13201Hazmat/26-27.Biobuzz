@@ -65,17 +65,18 @@ public class Arducam implements Mechanism {
     }
 
     private Pose2D getRelocalizationPosition() {
-        if (this.detectedTags == null || this.detectedTags.isEmpty()) {
+        List<AprilTagDetection> tags = this.detectedTags;
+        if (tags == null || tags.isEmpty()) {
             return null;
         }
 
-        for (AprilTagDetection currDetection : this.detectedTags) {
+        for (AprilTagDetection currDetection : tags) {
             if (currDetection != null && currDetection.robotPose != null) {
-                double x = currDetection.robotPose.getPosition().x;
-                double y = currDetection.robotPose.getPosition().y;
-                double heading = currDetection.robotPose.getOrientation().getYaw(AngleUnit.DEGREES);
-
-                return new Pose2D(DistanceUnit.INCH, x, y, AngleUnit.DEGREES, heading);
+                Position pos = currDetection.robotPose.getPosition();
+                YawPitchRollAngles orient = currDetection.robotPose.getOrientation();
+                if (pos != null && orient != null) {
+                    return new Pose2D(DistanceUnit.INCH, pos.x, pos.y, AngleUnit.DEGREES, orient.getYaw(AngleUnit.DEGREES));
+                }
             }
         }
 
