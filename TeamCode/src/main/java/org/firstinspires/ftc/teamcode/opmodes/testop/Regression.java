@@ -23,7 +23,7 @@ public class Regression extends NextOpMode {
 		super(robot);
 		this.robot = robot;
 		robot.setActiveOpMode(this);
-		robot.init();
+		robot.init(hardwareMap);
 		Trigger.Companion.getDefaultEventLoop().clear();
 
 	}

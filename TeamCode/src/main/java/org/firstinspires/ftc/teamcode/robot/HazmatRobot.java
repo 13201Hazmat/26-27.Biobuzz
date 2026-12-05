@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.onInterrupt;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -14,8 +15,10 @@ import androidx.annotation.Nullable;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
@@ -47,7 +50,6 @@ public class HazmatRobot implements NextRobot {
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
-
 	private boolean debugEnabled = false;
 
 	private NextOpMode activeOpMode = null;
@@ -175,10 +177,11 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public Command init() {
+	public Command init(HardwareMap hwMap) {
 		return parallel(
 			intake.setRampUp(),
-			launcher.closeGate()
+			launcher.closeGate(),
+			instant(() -> arducam.init(hwMap))
 		);
 	}
 
@@ -274,5 +277,6 @@ public class HazmatRobot implements NextRobot {
 		}
 
 		follower.update();
+		arducam.update();
 	}
 }

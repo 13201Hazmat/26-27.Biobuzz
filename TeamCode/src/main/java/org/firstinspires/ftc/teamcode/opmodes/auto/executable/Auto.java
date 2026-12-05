@@ -104,7 +104,7 @@ public class Auto extends BaseAuto {
 
 	@Override
 	public void disabledPeriodic() {
-		robot.init().schedule();
+		robot.init(hardwareMap).schedule();
 		prompter.run();
 	}
 
