@@ -1,19 +1,17 @@
-
 package org.firstinspires.ftc.teamcode.mechanisms.vision;
 
 import android.util.Size;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-
-import org.firstinspires.ftc.teamcode.data.Config;
-
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -22,54 +20,47 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import java.util.ArrayList;
 import java.util.List;
 
-import dev.nextftc.hardware.RobotController;
 import dev.nextftc.robot.Mechanism;
-import dev.nextftc.telemetry.Telemetry;
 
 public class Arducam implements Mechanism {
-
+	private AprilTagProcessor aprilTagProcessor;
 	private VisionPortal visionPortal;
-	private AprilTagProcessor aprilTag;
-
-	private Position cameraPosition = new Position(DistanceUnit.INCH, 0, 0, 0, 0);
-
-	private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(
-		AngleUnit.DEGREES,
-		0, -90, 0, 0
-	);
 
 	private List<AprilTagDetection> detectedTags = new ArrayList<>();
 
-	public Arducam() {
+	private Telemetry telemetry;
 
-		aprilTag = new AprilTagProcessor.Builder().setDrawTagID(true).setDrawTagOutline(true).setDrawAxes(
-			true
-		).setDrawCubeProjection(true).setCameraPose(cameraPosition, cameraOrientation).setOutputUnits(
-			DistanceUnit.INCH,
-			AngleUnit.DEGREES
-		).build();
+	public void init(HardwareMap hwMap, Telemetry telemetry) {
+		this.telemetry = telemetry;
 
-		visionPortal = new VisionPortal.Builder()
-				.setStreamFormat(VisionPortal.StreamFormat.MJPEG)
-				.setCamera(RobotController.hardwareMap().get(WebcamName.class, Config.arducamName))
-				.setCameraResolution(new Size(640, 480))
-				.addProcessor(aprilTag)
-				.build();
+		aprilTagProcessor = new AprilTagProcessor.Builder()
+				.setDrawTagID(true)
+				.setDrawTagOutline(true)
+				.setDrawAxes(true)
+				.setDrawCubeProjection(true)
+				.setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES).build();
+
+		VisionPortal.Builder builder = new VisionPortal.Builder();
+
+		builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
+		builder.setCameraResolution(new Size(1280, 800));
+		builder.addProcessor(aprilTagProcessor);
+
+		visionPortal = builder.build();
+	}
+
+	public void update() {
+		detectedTags = aprilTagProcessor.getDetections();
 	}
 
 	public List<AprilTagDetection> getDetectedTags() {
-		return new ArrayList<>(detectedTags);
+		return this.detectedTags;
 	}
-
 	public AprilTagDetection getTagBySpecificId(int id) {
-		if (this.detectedTags == null)
-			return null;
-		for (AprilTagDetection detection : this.detectedTags) {
-			if (detection instanceof AprilTagSingleDetection) {
-				AprilTagSingleDetection singleDet = (AprilTagSingleDetection) detection;
-				if (singleDet.id == id) {
-					return detection;
-				}
+		for(AprilTagDetection detection: detectedTags) {
+			AprilTagSingleDetection det = (AprilTagSingleDetection) detection;
+			if(det.id == id) {
+				return detection;
 			}
 		}
 		return null;
@@ -89,18 +80,19 @@ public class Arducam implements Mechanism {
 
 			Position pos = detection.robotPose.getPosition();
 
-			YawPitchRollAngles orientation = detection.robotPose.getOrientation();
+			YawPitchRollAngles orientation =
+					detection.robotPose.getOrientation();
 
 			if (pos == null || orientation == null) {
 				continue;
 			}
 
 			return new Pose2D(
-				DistanceUnit.INCH,
-				pos.x,
-				pos.y,
-				AngleUnit.DEGREES,
-				orientation.getYaw(AngleUnit.DEGREES)
+					DistanceUnit.INCH,
+					pos.x,
+					pos.y,
+					AngleUnit.DEGREES,
+					orientation.getYaw(AngleUnit.DEGREES)
 			);
 		}
 
@@ -119,44 +111,28 @@ public class Arducam implements Mechanism {
 		double pedroY = 72.0 - ftcX;
 		double pedroHeading = ftcHeading - Math.PI / 2.0;
 		return new Pose(
-			pedroX,
-			pedroY,
-			pedroHeading
+				pedroX,
+				pedroY,
+				pedroHeading
 		);
 	}
 
-	// Updates the list of currently detected tags.
-	public void update() {
-
-		List<AprilTagDetection> fresh = aprilTag.getDetections();
-
-		detectedTags = fresh == null
-			? new ArrayList<>()
-			: new ArrayList<>(fresh);
+	public void displayDetectionTelemetry(AprilTagDetection detection) {
+		if(detection == null) {return;}
+		AprilTagSingleDetection det = ((AprilTagSingleDetection) detection);
+		if (det.ftcPose != null) {
+			telemetry.addLine(String.format("\n==== (ID %d) %s", det.id, det.metadata.name));
+			telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", det.ftcPose.x, det.ftcPose.y, det.ftcPose.z));
+			telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", det.ftcPose.pitch, det.ftcPose.roll, det.ftcPose.yaw));
+			telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", det.ftcPose.range, det.ftcPose.bearing, det.ftcPose.elevation));
+		} else {
+			telemetry.addLine(String.format("\n==== (ID %d) Unknown", det.id));
+			telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", det.center.x, det.center.y));
+		}
 	}
-
 	public void stop() {
-		if (visionPortal != null) {
+		if(visionPortal != null) {
 			visionPortal.close();
-			visionPortal = null;
 		}
-	}
-
-	public void debug() {
-		if (detectedTags == null || detectedTags.isEmpty()) {
-			Telemetry.log("AprilTags", "None detected");
-			return;
-		}
-		AprilTagDetection detection = detectedTags.get(0);
-		if (detection.ftcPose != null) {
-			Telemetry.log("Tag X", detection.ftcPose.x);
-			Telemetry.log("Tag Y", detection.ftcPose.y);
-			Telemetry.log("Tag Pitch", detection.ftcPose.pitch);
-		}
-	}
-
-	@Override
-	public void periodic() {
-		update();
 	}
 }

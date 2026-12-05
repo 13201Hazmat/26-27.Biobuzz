@@ -26,7 +26,6 @@ public class ArducamTestOp extends NextOpMode {
 
 	@Override
 	public void start() {
-
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
 		robot.getDrivetrain().startDrive(gamepad1);
@@ -48,14 +47,7 @@ public class ArducamTestOp extends NextOpMode {
 
 	@Override
 	public void periodic() {
-		robot.getArducam().debug();
-		Telemetry.log("Pedro Pose", robot.getPose());
-		Pose visionPose = robot.getArducam().getPedroPose();
-		if (visionPose != null) {
-			Telemetry.log("Robot Pose", visionPose);
-		} else {
-			Telemetry.log("Robot Pose", "No valid detection");
-		}
+		robot.getArducam().update();
 	}
 
 	@Override
