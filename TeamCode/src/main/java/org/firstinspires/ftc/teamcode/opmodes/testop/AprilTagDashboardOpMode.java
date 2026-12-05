@@ -15,6 +15,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainCon
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.AprilTagConfig;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.AprilTagTargeting;
+import org.firstinspires.ftc.teamcode.mechanisms.vision.HorizontalFlipProcessor;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.LimelightBridge;
 import org.firstinspires.ftc.teamcode.mechanisms.vision.MjpegFrameGrabber;
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -430,7 +431,7 @@ public class AprilTagDashboardOpMode extends OpMode implements AprilTagDashboard
 		).setStreamFormat(VisionPortal.StreamFormat.MJPEG).enableLiveView(config.liveView)
 			// The grabber goes first so it encodes the original frame, not one the AprilTag
 			// processor has already converted in place.
-			.addProcessor(frameGrabber).addProcessor(aprilTag).build();
+			.addProcessor(frameGrabber).addProcessor(aprilTag).addProcessor(new HorizontalFlipProcessor()).build();
 
 		lastResolution = config.resolution;
 		lastCameraName = config.cameraName;
