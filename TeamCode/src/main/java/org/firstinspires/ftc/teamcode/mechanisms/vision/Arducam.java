@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.mechanisms.vision;
 
 import android.util.Size;
@@ -10,7 +11,9 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+
 import org.firstinspires.ftc.teamcode.data.Config;
+
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -24,31 +27,50 @@ import dev.nextftc.robot.Mechanism;
 import dev.nextftc.telemetry.Telemetry;
 
 public class Arducam implements Mechanism {
+
     private VisionPortal visionPortal;
-    private AprilTagProcessor apriltag;
-    private Position cameraPosition = new Position(DistanceUnit.INCH, 0, 0, 0, 0);
-    private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES, 0, -90, 0, 0);
-    private List<AprilTagDetection> detectedTags = new ArrayList<>();
+    private AprilTagProcessor aprilTag;
+
+    private Position cameraPosition =
+            new Position(DistanceUnit.INCH, 0, 0, 0, 0);
+
+    private YawPitchRollAngles cameraOrientation =
+            new YawPitchRollAngles(
+                    AngleUnit.DEGREES,
+                    0, -90, 0, 0
+            );
+
+    private List<AprilTagDetection> detectedTags =
+            new ArrayList<>();
 
     public Arducam() {
-        apriltag = new AprilTagProcessor.Builder()
+
+        aprilTag = new AprilTagProcessor.Builder()
                 .setDrawTagID(true)
                 .setDrawTagOutline(true)
                 .setDrawAxes(true)
                 .setDrawCubeProjection(true)
                 .setCameraPose(cameraPosition, cameraOrientation)
-                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+                .setOutputUnits(
+                        DistanceUnit.INCH,
+                        AngleUnit.DEGREES
+                )
                 .build();
 
         visionPortal = new VisionPortal.Builder()
-                .setCamera(RobotController.hardwareMap().get(WebcamName.class, Config.arducamName))
+                .setCamera(
+                        RobotController.hardwareMap().get(
+                                WebcamName.class,
+                                Config.arducamName
+                        )
+                )
                 .setCameraResolution(new Size(640, 480))
-                .addProcessor(apriltag)
+                .addProcessor(aprilTag)
                 .build();
     }
 
     public List<AprilTagDetection> getDetectedTags() {
-        return this.detectedTags;
+        return new ArrayList<>(detectedTags);
     }
 
     public AprilTagDetection getTagBySpecificId(int id) {
@@ -65,62 +87,88 @@ public class Arducam implements Mechanism {
     }
 
     private Pose2D getRelocalizationPosition() {
-        List<AprilTagDetection> tags = this.detectedTags;
-        if (tags == null || tags.isEmpty()) {
+
+        if (detectedTags == null || detectedTags.isEmpty()) {
             return null;
         }
 
-        for (AprilTagDetection currDetection : tags) {
-            if (currDetection != null && currDetection.robotPose != null) {
-                Position pos = currDetection.robotPose.getPosition();
-                YawPitchRollAngles orient = currDetection.robotPose.getOrientation();
-                if (pos != null && orient != null) {
-                    return new Pose2D(DistanceUnit.INCH, pos.x, pos.y, AngleUnit.DEGREES, orient.getYaw(AngleUnit.DEGREES));
-                }
+        for (AprilTagDetection detection : detectedTags) {
+
+            if (detection == null || detection.robotPose == null) {
+                continue;
             }
+
+            Position pos = detection.robotPose.getPosition();
+
+            YawPitchRollAngles orientation =
+                    detection.robotPose.getOrientation();
+
+            if (pos == null || orientation == null) {
+                continue;
+            }
+
+            return new Pose2D(
+                    DistanceUnit.INCH,
+                    pos.x,
+                    pos.y,
+                    AngleUnit.DEGREES,
+                    orientation.getYaw(AngleUnit.DEGREES)
+            );
         }
 
         return null;
     }
 
     public Pose getPedroPose() {
-        Pose2D pose2D = getRelocalizationPosition();
-        if (pose2D == null) {
+        Pose2D ftcPose = getRelocalizationPosition();
+        if (ftcPose == null) {
             return null;
         }
-
-        double pedroX = pose2D.getX(DistanceUnit.INCH) + 72.0;
-        double pedroY = pose2D.getY(DistanceUnit.INCH) + 72.0;
-        double headingRad = pose2D.getHeading(AngleUnit.RADIANS);
-
-        return new Pose(pedroX, pedroY, headingRad);
+        double ftcX = ftcPose.getX(DistanceUnit.INCH);
+        double ftcY = ftcPose.getY(DistanceUnit.INCH);
+        double ftcHeading = ftcPose.getHeading(AngleUnit.RADIANS);
+        double pedroX = ftcY + 72.0;
+        double pedroY = 72.0 - ftcX;
+        double pedroHeading = ftcHeading - Math.PI / 2.0;
+        return new Pose(
+                pedroX,
+                pedroY,
+                pedroHeading
+        );
     }
 
+    // Updates the list of currently detected tags.
     public void update() {
-        List<AprilTagDetection> fresh = apriltag.getFreshDetections();
-        if (fresh != null) {
-            this.detectedTags = fresh;
-        }
+
+        List<AprilTagDetection> fresh =
+                aprilTag.getDetections();
+
+        detectedTags = fresh == null
+                ? new ArrayList<>()
+                : new ArrayList<>(fresh);
     }
 
     public void stop() {
         if (visionPortal != null) {
             visionPortal.close();
+            visionPortal = null;
         }
     }
 
     public void debug() {
-        if (this.detectedTags != null && !this.detectedTags.isEmpty()) {
-            AprilTagDetection det = this.detectedTags.get(0);
-            if (det instanceof AprilTagSingleDetection) {
-                AprilTagSingleDetection singleDet = (AprilTagSingleDetection) det;
-                Telemetry.log("Tag ID", singleDet.id);
-                if (singleDet.ftcPose != null) {
-                    Telemetry.log("X pos", singleDet.ftcPose.x);
-                    Telemetry.log("Y pos", singleDet.ftcPose.y);
-                    Telemetry.log("Pitch", singleDet.ftcPose.pitch);
-                }
-            }
+
+        if (detectedTags == null || detectedTags.isEmpty()) {
+            Telemetry.log("AprilTags", "None detected");
+            return;
+        }
+
+        AprilTagDetection detection = detectedTags.get(0);
+
+
+        if (detection.ftcPose != null) {
+            Telemetry.log("Tag X", detection.ftcPose.x);
+            Telemetry.log("Tag Y", detection.ftcPose.y);
+            Telemetry.log("Tag Pitch", detection.ftcPose.pitch);
         }
     }
 
