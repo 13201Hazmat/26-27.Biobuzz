@@ -424,10 +424,10 @@ public class AprilTagDashboardOpMode extends OpMode implements AprilTagDashboard
 		}
 		portal = builder.setCameraResolution(
 			new Size(
-				AprilTagConfig.RES_W[config.resolution],
-				AprilTagConfig.RES_H[config.resolution]
+				1280,
+				800
 			)
-		).enableLiveView(config.liveView)
+		).setStreamFormat(VisionPortal.StreamFormat.MJPEG).enableLiveView(config.liveView)
 			// The grabber goes first so it encodes the original frame, not one the AprilTag
 			// processor has already converted in place.
 			.addProcessor(frameGrabber).addProcessor(aprilTag).build();
