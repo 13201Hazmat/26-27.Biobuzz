@@ -15,51 +15,51 @@ import dev.nextftc.robot.triggers.CommandGamepad;
 @NextUtility(name = "Arducam Test")
 public class ArducamTestOp extends NextOpMode {
 
-    private final HazmatRobot robot;
+	private final HazmatRobot robot;
 
-    public ArducamTestOp(HazmatRobot robot) {
-        super(robot);
-        this.robot = robot;
+	public ArducamTestOp(HazmatRobot robot) {
+		super(robot);
+		this.robot = robot;
 
-        robot.setActiveOpMode(this);
-    }
+		robot.setActiveOpMode(this);
+	}
 
-    @Override
-    public void start() {
+	@Override
+	public void start() {
 
-        CommandGamepad gp1 = new CommandGamepad(gamepad1);
+		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
-        robot.getDrivetrain().startDrive(gamepad1);
+		robot.getDrivetrain().startDrive(gamepad1);
 
-        gp1.x().onTrue(
-                instant(() -> {
-                    Pose visionPose = robot.getArducam().getPedroPose();
-                    if (visionPose != null) {
-                        robot.setPose(visionPose);
-                        Telemetry.log("Relocalization", "SUCCESS");
-                        Telemetry.log("Vision Pose", visionPose);
-                    } else {
-                        Telemetry.log("Relocalization", "FAILED");
-                        Telemetry.log("Reason", "No valid AprilTag pose");
-                    }
-                })
-        );
-    }
+		gp1.x().onTrue(
+			instant(() -> {
+				Pose visionPose = robot.getArducam().getPedroPose();
+				if (visionPose != null) {
+					robot.setPose(visionPose);
+					Telemetry.log("Relocalization", "SUCCESS");
+					Telemetry.log("Vision Pose", visionPose);
+				} else {
+					Telemetry.log("Relocalization", "FAILED");
+					Telemetry.log("Reason", "No valid AprilTag pose");
+				}
+			})
+		);
+	}
 
-    @Override
-    public void periodic() {
-        robot.getArducam().debug();
-        Telemetry.log("Pedro Pose", robot.getPose());
-        Pose visionPose = robot.getArducam().getPedroPose();
-        if (visionPose != null) {
-            Telemetry.log("Robot Pose", visionPose);
-        } else {
-            Telemetry.log("Robot Pose", "No valid detection");
-        }
-    }
+	@Override
+	public void periodic() {
+		robot.getArducam().debug();
+		Telemetry.log("Pedro Pose", robot.getPose());
+		Pose visionPose = robot.getArducam().getPedroPose();
+		if (visionPose != null) {
+			Telemetry.log("Robot Pose", visionPose);
+		} else {
+			Telemetry.log("Robot Pose", "No valid detection");
+		}
+	}
 
-    @Override
-    public void end() {
-        robot.getArducam().stop();
-    }
+	@Override
+	public void end() {
+		robot.getArducam().stop();
+	}
 }
