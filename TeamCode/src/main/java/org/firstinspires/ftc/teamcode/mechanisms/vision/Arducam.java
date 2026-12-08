@@ -28,6 +28,9 @@ public class Arducam implements Mechanism {
 
 	private List<AprilTagDetection> detectedTags = new ArrayList<>();
 
+	private Position cameraPose = new Position(DistanceUnit.CM, 5, 5, 5, 5);
+	private YawPitchRollAngles angles = new YawPitchRollAngles(AngleUnit.DEGREES, 0, 60, 0, 0);
+
 
 	public void init(HardwareMap hwMap) {
 
@@ -35,6 +38,8 @@ public class Arducam implements Mechanism {
 				.setDrawTagID(true)
 				.setDrawTagOutline(true)
 				.setDrawAxes(true)
+				.setCameraPose(cameraPose, angles)
+				.setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
 				.setDrawCubeProjection(true)
 				.setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES).build();
 
@@ -55,10 +60,6 @@ public class Arducam implements Mechanism {
 		}
 	}
 
-	public List<AprilTagDetection> getDetectedTags() {
-		return this.detectedTags;
-	}
-
 	public boolean canSeeTag() {
 		if (aprilTagProcessor == null) {
 			return false;
@@ -67,39 +68,22 @@ public class Arducam implements Mechanism {
 		return detections != null && !detections.isEmpty();
 	}
 
-	public AprilTagDetection getTagBySpecificId(int id) {
-		for(AprilTagDetection detection: detectedTags) {
-			AprilTagSingleDetection det = (AprilTagSingleDetection) detection;
-			if(det.id == id) {
-				return detection;
-			}
-		}
-		return null;
-	}
-
 	private Pose2D getRelocalizationPosition() {
-
 		if (detectedTags == null || detectedTags.isEmpty()) {
 			return null;
 		}
-
 		for (AprilTagDetection detection : detectedTags) {
-
 			if (detection == null || detection.robotPose == null) {
 				continue;
 			}
-
 			Position pos = detection.robotPose.getPosition();
-
 			YawPitchRollAngles orientation =
 					detection.robotPose.getOrientation();
-
 			if (pos == null || orientation == null) {
 				continue;
 			}
-
 			return new Pose2D(
-					DistanceUnit.INCH,
+					DistanceUnit.CM,
 					pos.x,
 					pos.y,
 					AngleUnit.DEGREES,
