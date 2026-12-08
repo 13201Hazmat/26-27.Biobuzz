@@ -4,172 +4,97 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Runtime settings for the dashboard. Fields are written from the HTTP threads.
- * Anything that touches the camera or the processor raises a dirty flag and is
- * applied by the OpMode loop, so camera calls never happen on an HTTP thread.
+ * Runtime tunables for the AprilTag webcam dashboard.
+ *
+ * Every field can be changed from the browser while the OpMode is running. Fields that
+ * affect the camera or the processor are marked dirty and applied by the OpMode loop
+ * (camera work must not happen on the dashboard's HTTP threads).
  */
 public class AprilTagConfig {
 
-	public static final String[] RES_NAMES = {"640 x 480", "1280 x 720", "800 x 600", "1280 x 800"};
-	public static final int[] RES_W = {640, 1280, 800, 1280};
-	public static final int[] RES_H = {480, 720, 600, 800};
-
-	/** Stream formats. AUTO lets the OpMode retry MJPEG/YUY2 until the camera streams. */
-	public static final int STREAM_AUTO = 0;
-	public static final int STREAM_YUY2 = 1;
-	public static final int STREAM_MJPEG = 2;
-	public static final String[] STREAM_NAMES = {"AUTO", "YUY2", "MJPEG"};
-
-	/**
-	 * Detector tag families. The FTC field tags (hive cells included) are
-	 * {@code TAG_36h11}; tags printed from another source are often
-	 * {@code TAG_25h9} or {@code TAG_16h5}, and a 36h11 detector never fires on
-	 * them - the count stays 0 no matter what the camera sees, so nothing gets
-	 * boxed on the stream either.
-	 */
-	public static final String[] TAG_FAMILIES = {"TAG_36h11", "TAG_25h9", "TAG_16h5",
-			"TAG_standard41h12"};
-	public static final String TAG_FAMILY_DEFAULT = "TAG_36h11";
-
-	/** Focus modes offered on the dashboard. UNCHANGED never touches the camera. */
-	public static final String FOCUS_UNCHANGED = "UNCHANGED";
-	public static final String FOCUS_AUTO = "AUTO";
-	public static final String FOCUS_CONTINUOUS = "CONTINUOUS";
-	public static final String FOCUS_FIXED = "FIXED";
-	public static final String FOCUS_INFINITY = "INFINITY";
-	public static final String FOCUS_MACRO = "MACRO";
-	public static final String[] FOCUS_MODES = {FOCUS_UNCHANGED, FOCUS_AUTO, FOCUS_CONTINUOUS,
-			FOCUS_FIXED, FOCUS_INFINITY, FOCUS_MACRO};
-	/** Focus length sentinel: leave the camera's focus length alone. */
-	public static final double FOCUS_LENGTH_UNCHANGED = -1;
+	public static final String[] RES_NAMES = {"640 x 480", "1280 x 720"};
+	public static final int[] RES_W = {640, 1280};
+	public static final int[] RES_H = {480, 720};
 
 	public static final long EXPOSURE_AUTO = -1;
 	public static final int GAIN_UNCHANGED = -1;
 	public static final float DECIMATION_MIN = 1f;
 	public static final float DECIMATION_MAX = 4f;
-	public static final String POSE_SOLVER_DEFAULT = "OPENCV_ITERATIVE";
+	/** Same name as AprilTagProcessor.PoseSolver.APRILTAG_BUILTIN; kept as a literal so the
+	 *  desktop simulator can compile this class without the FTC SDK. */
+	public static final String POSE_SOLVER_DEFAULT = "APRILTAG_BUILTIN";
 
-	/**
-	 * WEBCAM detects through the SDK. LIMELIGHT reads results the camera computes
-	 * itself.
-	 */
+	/** Vision source: a USB webcam through VisionPortal (SDK detection), or a Limelight 3A
+	 *  polled straight from the HardwareMap (the module does its own detection). */
 	public static final String MODE_WEBCAM = "WEBCAM";
 	public static final String MODE_LIMELIGHT = "LIMELIGHT";
 	public static final String[] MODES = {MODE_WEBCAM, MODE_LIMELIGHT};
 
 	public volatile String cameraName = "Webcam 1";
+	/** Which source feeds `latestDetections`. Both reach the same targeting rules. */
 	public volatile String cameraMode = MODE_WEBCAM;
-	/** HardwareMap name from the Driver Station configuration. */
+	/** HardwareMap device name of the Limelight (FTC Driver Station configuration). */
 	public volatile String limelightName = "limelight";
-	/** 1 to 120 Hz. 100 is the rate Limelight's own examples use. */
-	public volatile int limelightPollHz = 100;
-	/**
-	 * Overrides the host the SDK reports, for a camera renamed away from
-	 * limelight.local. Empty means use the SDK's address.
-	 */
+	/** How often the OpMode asks the Limelight for a result, 1..120 Hz. */
+	public volatile int limelightPollHz = 20;
+	/** Hostname or IP to reach the Limelight with when the device does not report one that
+	 *  works - a renamed camera is no longer at limelight.local. Empty means "ask the device",
+	 *  which is what the SDK itself does. */
 	public volatile String limelightHost = "";
-	/** Pipeline slot (0-9) to hold the camera on, or -1 to leave it as it is. */
-	public volatile int limelightPipeline = -1;
-	/**
-	 * JSON object of tag id to name, e.g. {"1":"R_HIVE"}. Limelight results carry
-	 * no names and the alliance rule needs them.
-	 */
+	/** JSON object of tag id -> name, e.g. {"1":"R_HIVE"}. Limelight results carry no names,
+	 *  so this is what gives them (and so the alliance rule) something to read. */
 	public volatile String tagNames = "{}";
-	/**
-	 * One-shot request, not a setting: set by a dashboard POST, cleared by the
-	 * OpMode loop, never serialized.
-	 */
+	/** One-shot request: push {@link #tagSizeIn} onto the Limelight's active pipeline. Set by a
+	 *  dashboard POST, consumed by the OpMode loop, never serialized back - it is an event,
+	 *  not a setting. */
 	public volatile boolean pushTagSize = false;
-	/**
-	 * Index into {@link #RES_W}/{@link #RES_H}. Defaults to 1280x720: it is the
-	 * lowest resolution every known FTC webcam (Logitech and Arducam alike)
-	 * streams in YUY2, and Arducam global-shutter cameras stream nothing at
-	 * 640x480 in YUY2 at all - that was the black-screen bug.
-	 */
-	public volatile int resolution = 1;
-	/**
-	 * Higher values trade recall for speed: a 24 px tag at 2x is 12 px and may drop
-	 * out.
-	 */
+	public volatile int resolution = 0;
+	/** 1 = full resolution. Decimating costs recall: a 24 px tag becomes 12 px at 2x and
+	 *  drops off the detection list, so full-res is the default. */
 	public volatile float decimation = 1f;
 	public volatile long exposureUs = EXPOSURE_AUTO;
 	public volatile int gain = GAIN_UNCHANGED;
-	/** One of {@link #STREAM_AUTO}/{@link #STREAM_YUY2}/{@link #STREAM_MJPEG}. */
-	public volatile int streamFormat = STREAM_AUTO;
-	/**
-	 * Autofocus mode. Defaults to CONTINUOUS (the camera keeps focusing for
-	 * video). Fixed-focus lenses (Arducam OV9281) report no supported mode and
-	 * the dashboard says so instead of offering a slider that does nothing.
-	 */
-	public volatile String focusMode = FOCUS_CONTINUOUS;
-	/** Manual focus length for {@link #FOCUS_FIXED}; -1 leaves it alone. */
-	public volatile double focusLength = FOCUS_LENGTH_UNCHANGED;
-	/** Real tag side length in inches. Every range is derived from it. */
+	/** Real-world tag side length in inches - drives every range number. */
 	public volatile double tagSizeIn = 5.0;
-	/** One of {@link #TAG_FAMILIES}; the family the detector is built for. */
-	public volatile String tagFamily = TAG_FAMILY_DEFAULT;
+	/** Horizontal camera FOV in degrees - converts pixels to angles. */
 	public volatile double fovDeg = 65.0;
-	/**
-	 * Defaults to ANY so a first run shows every tag as a target while tuning;
-	 * set RED or BLUE for a match so only your alliance's tags are targets.
-	 * Detection listing never depends on this either way.
-	 */
-	public volatile String alliance = "ANY";
+	public volatile String alliance = "RED";
 	public volatile double maxRollDeg = 90.0;
 	public volatile int minClusterPercent = 0;
 	public volatile float minDecisionMargin = 0f;
 	public volatile String poseSolver = POSE_SOLVER_DEFAULT;
-	/**
-	 * Retained for JSON compatibility with older dashboard posts. Detections are
-	 * always listed now, scorable or not, so this no longer hides anything.
-	 */
 	public volatile boolean showUnscorable = true;
-	public volatile boolean liveView = false;
-	/**
-	 * True when the camera is mounted upside down (rotated 180 degrees about its
-	 * lens axis). Webcam frames are rotated back before detection, so poses,
-	 * boxes and the live view all read upright. Limelight results cannot be
-	 * re-imaged, so {@code LimelightBridge} applies the equivalent correction to
-	 * bearing, elevation, roll and camera-space x/y instead.
-	 */
-	public volatile boolean flipUpsideDown = false;
+	public volatile boolean liveView = true;
 
-	/** Pitch of an upright cell's tag cluster. Calibrate it from the dashboard. */
+	/** Pitch (deg) of the hive cell's tag cluster while it is upright - calibrate this. */
 	public volatile double hiveBaselinePitchDeg = 0.0;
+	/** How far pitch must move from the baseline before the cell counts as tipped. */
 	public volatile double hiveTippedThresholdDeg = 25.0;
 
 	private boolean dirty = true;
+	/** Parsed copy of {@link #tagNames}; rebuilt whenever the raw string changes. */
 	private volatile java.util.Map<Integer, String> tagNameCache = null;
 	private String lastTagNames = null;
 
-	/**
-	 * Merges a partial JSON object (only the keys the dashboard changed) into the
-	 * config.
-	 */
+	/** Merge a partial JSON object (only the keys the dashboard changed) into the config. */
 	public synchronized void applyJson(String body) {
 		if (body == null || body.isEmpty()) {
 			return;
 		}
 		try {
 			JSONObject o = new JSONObject(body);
-			if (o.has("cameraName"))
-				cameraName = o.getString("cameraName").trim();
-			if (o.has("cameraMode"))
-				cameraMode = normalizeMode(o.getString("cameraMode"));
-			if (o.has("limelightName"))
-				limelightName = o.getString("limelightName").trim();
+			if (o.has("cameraName")) cameraName = o.getString("cameraName").trim();
+			if (o.has("cameraMode")) cameraMode = normalizeMode(o.getString("cameraMode"));
+			if (o.has("limelightName")) limelightName = o.getString("limelightName").trim();
 			if (o.has("limelightPollHz")) {
 				limelightPollHz = clampInt(o.getInt("limelightPollHz"), 1, 120);
 			}
 			if (o.has("limelightHost")) {
 				limelightHost = sanitizeHost(o.getString("limelightHost"));
 			}
-			if (o.has("limelightPipeline")) {
-				limelightPipeline = clampInt(o.getInt("limelightPipeline"), -1, 9);
-			}
 			if (o.has("tagNames")) {
-				// The dashboard may send the map as an object or as an encoded string. Only a
-				// well-formed object is stored, so toJson always emits valid JSON.
+				// The dashboard may send the map as an object or as a pre-encoded string;
+				// either way only a well-formed object is ever stored, so toJson stays valid.
 				Object t = o.get("tagNames");
 				String s = (t instanceof JSONObject) ? t.toString() : String.valueOf(t);
 				if (isJsonObject(s)) {
@@ -180,66 +105,37 @@ public class AprilTagConfig {
 			if (o.has("pushTagSize") && o.getBoolean("pushTagSize")) {
 				pushTagSize = true;
 			}
-			if (o.has("resolution"))
-				resolution = clampInt(o.getInt("resolution"), 0, RES_W.length - 1);
-			if (o.has("decimation"))
-				decimation = (float) o.getDouble("decimation");
-			if (o.has("tagSizeIn"))
-				tagSizeIn = clamp(o.getDouble("tagSizeIn"), 0.1, 48.0);
-			if (o.has("fovDeg"))
-				fovDeg = clamp(o.getDouble("fovDeg"), 20.0, 170.0);
-			if (o.has("exposureUs"))
-				exposureUs = o.getLong("exposureUs");
-			if (o.has("gain"))
-				gain = o.getInt("gain");
-			if (o.has("streamFormat"))
-				streamFormat = clampInt(o.getInt("streamFormat"), STREAM_AUTO, STREAM_MJPEG);
-			if (o.has("focusMode"))
-				focusMode = normalizeFocusMode(o.getString("focusMode"));
-			if (o.has("focusLength")) {
-				double fl = o.getDouble("focusLength");
-				focusLength = (fl < 0 || Double.isNaN(fl) || Double.isInfinite(fl))
-						? FOCUS_LENGTH_UNCHANGED : fl;
-			}
-			if (o.has("alliance"))
-				alliance = o.getString("alliance").toUpperCase();
-			if (o.has("maxRollDeg"))
-				maxRollDeg = o.getDouble("maxRollDeg");
-			if (o.has("minClusterPercent"))
-				minClusterPercent = clampInt(o.getInt("minClusterPercent"), 0, 100);
-			if (o.has("minDecisionMargin"))
-				minDecisionMargin = (float) o.getDouble("minDecisionMargin");
-			if (o.has("poseSolver"))
-				poseSolver = o.getString("poseSolver");
-			if (o.has("tagFamily"))
-				tagFamily = normalizeFamily(o.getString("tagFamily"));
-			if (o.has("showUnscorable"))
-				showUnscorable = o.getBoolean("showUnscorable");
-			if (o.has("liveView"))
-				liveView = o.getBoolean("liveView");
-			if (o.has("flipUpsideDown"))
-				flipUpsideDown = o.getBoolean("flipUpsideDown");
-			if (o.has("hiveBaselinePitchDeg"))
-				hiveBaselinePitchDeg = o.getDouble("hiveBaselinePitchDeg");
+			if (o.has("resolution")) resolution = clampInt(o.getInt("resolution"), 0, RES_W.length - 1);
+			if (o.has("decimation")) decimation = (float) o.getDouble("decimation");
+			if (o.has("tagSizeIn")) tagSizeIn = clamp(o.getDouble("tagSizeIn"), 0.1, 48.0);
+			if (o.has("fovDeg")) fovDeg = clamp(o.getDouble("fovDeg"), 20.0, 170.0);
+			if (o.has("exposureUs")) exposureUs = o.getLong("exposureUs");
+			if (o.has("gain")) gain = o.getInt("gain");
+			if (o.has("alliance")) alliance = o.getString("alliance").toUpperCase();
+			if (o.has("maxRollDeg")) maxRollDeg = o.getDouble("maxRollDeg");
+			if (o.has("minClusterPercent")) minClusterPercent = clampInt(o.getInt("minClusterPercent"), 0, 100);
+			if (o.has("minDecisionMargin")) minDecisionMargin = (float) o.getDouble("minDecisionMargin");
+			if (o.has("poseSolver")) poseSolver = o.getString("poseSolver");
+			if (o.has("showUnscorable")) showUnscorable = o.getBoolean("showUnscorable");
+			if (o.has("liveView")) liveView = o.getBoolean("liveView");
+			if (o.has("hiveBaselinePitchDeg")) hiveBaselinePitchDeg = o.getDouble("hiveBaselinePitchDeg");
 			if (o.has("hiveTippedThresholdDeg")) {
 				hiveTippedThresholdDeg = Math.max(1.0, o.getDouble("hiveTippedThresholdDeg"));
 			}
 			dirty = true;
 		} catch (JSONException ignored) {
-			// Ignore malformed POST bodies so a bad request cannot stop the OpMode.
+			// A malformed dashboard POST must never kill the OpMode.
 		}
 	}
 
-	/**
-	 * Returns true once after any change, so camera work is applied once per
-	 * change.
-	 */
+	/** Returns true once after any change, so the OpMode applies camera work exactly once. */
 	public synchronized boolean consumeDirty() {
 		boolean d = dirty;
 		dirty = false;
 		return d;
 	}
 
+	/** Returns true once per dashboard request, so the Limelight round-trip runs exactly once. */
 	public synchronized boolean consumePushTagSize() {
 		boolean b = pushTagSize;
 		pushTagSize = false;
@@ -253,7 +149,6 @@ public class AprilTagConfig {
 		limelightName = d.limelightName;
 		limelightPollHz = d.limelightPollHz;
 		limelightHost = d.limelightHost;
-		limelightPipeline = d.limelightPipeline;
 		tagNames = d.tagNames;
 		tagNameCache = null;
 		pushTagSize = false;
@@ -261,9 +156,6 @@ public class AprilTagConfig {
 		decimation = d.decimation;
 		exposureUs = d.exposureUs;
 		gain = d.gain;
-		streamFormat = d.streamFormat;
-		focusMode = d.focusMode;
-		focusLength = d.focusLength;
 		tagSizeIn = d.tagSizeIn;
 		fovDeg = d.fovDeg;
 		alliance = d.alliance;
@@ -271,10 +163,8 @@ public class AprilTagConfig {
 		minClusterPercent = d.minClusterPercent;
 		minDecisionMargin = d.minDecisionMargin;
 		poseSolver = d.poseSolver;
-		tagFamily = d.tagFamily;
 		showUnscorable = d.showUnscorable;
 		liveView = d.liveView;
-		flipUpsideDown = d.flipUpsideDown;
 		hiveBaselinePitchDeg = d.hiveBaselinePitchDeg;
 		hiveTippedThresholdDeg = d.hiveTippedThresholdDeg;
 		dirty = true;
@@ -288,15 +178,11 @@ public class AprilTagConfig {
 		field(sb, "limelightName", limelightName).append(',');
 		field(sb, "limelightPollHz", (double) limelightPollHz).append(',');
 		field(sb, "limelightHost", limelightHost).append(',');
-		field(sb, "limelightPipeline", (double) limelightPipeline).append(',');
 		sb.append("\"tagNames\":").append(isJsonObject(tagNames) ? tagNames : "{}").append(',');
 		field(sb, "resolution", (double) resolution).append(',');
 		field(sb, "decimation", decimation, 1).append(',');
 		field(sb, "exposureUs", (double) exposureUs).append(',');
 		field(sb, "gain", (double) gain).append(',');
-		field(sb, "streamFormat", (double) streamFormat).append(',');
-		field(sb, "focusMode", focusMode).append(',');
-		field(sb, "focusLength", focusLength, 3).append(',');
 		field(sb, "tagSizeIn", tagSizeIn, 2).append(',');
 		field(sb, "fovDeg", fovDeg, 1).append(',');
 		field(sb, "alliance", alliance).append(',');
@@ -304,10 +190,8 @@ public class AprilTagConfig {
 		field(sb, "minClusterPercent", (double) minClusterPercent).append(',');
 		field(sb, "minDecisionMargin", minDecisionMargin, 1).append(',');
 		field(sb, "poseSolver", poseSolver).append(',');
-		field(sb, "tagFamily", tagFamily).append(',');
 		field(sb, "showUnscorable", showUnscorable).append(',');
 		field(sb, "liveView", liveView).append(',');
-		field(sb, "flipUpsideDown", flipUpsideDown).append(',');
 		field(sb, "hiveBaselinePitchDeg", hiveBaselinePitchDeg, 1).append(',');
 		field(sb, "hiveTippedThresholdDeg", hiveTippedThresholdDeg, 1);
 		sb.append('}');
@@ -315,10 +199,15 @@ public class AprilTagConfig {
 	}
 
 	/**
-	 * True when the cluster's pitch has moved more than {@code thresholdDeg} from
-	 * the upright baseline. The cluster is on the underside of the cell, so it tips
-	 * with it. A missing pitch (NaN, when nothing is detected) never reads as
-	 * tipped.
+	 * BIOBUZZ hive-cell tip check.
+	 *
+	 * The 4-tag AprilTag cluster is mounted on the UNDERSIDE of the cell, so the cluster's
+	 * pose rides along with the cell: when the cell rocks over, the whole cluster's pitch
+	 * shifts by (at least) the mechanical tilt angle of the structure.
+	 *
+	 * Calibrate `baselinePitchDeg` while the cell is at rest upright, then flag any cell
+	 * whose pitch has moved more than `thresholdDeg` from that baseline. Returns false when
+	 * nothing is detected, so an empty frame never reads as "tipped".
 	 */
 	public static boolean isTipped(double pitchDeg, double baselinePitchDeg, double thresholdDeg) {
 		if (Double.isNaN(pitchDeg) || Double.isInfinite(pitchDeg)) {
@@ -327,11 +216,12 @@ public class AprilTagConfig {
 		return Math.abs(pitchDeg - baselinePitchDeg) > Math.abs(thresholdDeg);
 	}
 
+	/** {@return true when detections come from a Limelight rather than a USB webcam}. */
 	public boolean isLimelight() {
 		return MODE_LIMELIGHT.equals(cameraMode);
 	}
 
-	/** Anything other than WEBCAM or LIMELIGHT falls back to WEBCAM. */
+	/** Only WEBCAM and LIMELIGHT exist; anything else in a POST falls back to WEBCAM. */
 	public static String normalizeMode(String raw) {
 		String m = raw == null ? "" : raw.trim().toUpperCase(java.util.Locale.US);
 		for (String known : MODES) {
@@ -342,20 +232,12 @@ public class AprilTagConfig {
 		return MODE_WEBCAM;
 	}
 
-	/** Anything outside {@link #TAG_FAMILIES} falls back to the FTC field family. */
-	public static String normalizeFamily(String raw) {
-		String f = raw == null ? "" : raw.trim();
-		for (String known : TAG_FAMILIES) {
-			if (known.equals(f)) {
-				return known;
-			}
-		}
-		return TAG_FAMILY_DEFAULT;
-	}
-
 	/**
-	 * Reduces what a user pasted ("https://limelight.local:5801/") to a bare host.
-	 * The dashboard link and the REST calls each add their own port.
+	 * A host that can be put straight into a URL: no scheme, no path, no port.
+	 *
+	 * <p>People type what the browser shows ("https://limelight.local:5801/"), but the link and
+	 * the REST call each add their own port, so everything except the host itself is dropped -
+	 * otherwise the two would disagree about where the camera is.
 	 */
 	static String sanitizeHost(String raw) {
 		if (raw == null) {
@@ -386,8 +268,10 @@ public class AprilTagConfig {
 	}
 
 	/**
-	 * Tag id to name table parsed from {@link #tagNames}. The SDK names webcam
-	 * detections itself;
+	 * {@return the id -> name table from {@link #tagNames}}, parsed once per edit.
+	 *
+	 * The SDK attaches names to webcam detections itself; Limelight results arrive nameless,
+	 * so the bridge looks names up here and the alliance rule still has something to read.
 	 */
 	public synchronized java.util.Map<Integer, String> tagNameMap() {
 		String raw = tagNames == null ? "{}" : tagNames;
@@ -397,22 +281,23 @@ public class AprilTagConfig {
 		java.util.Map<Integer, String> parsed = new java.util.TreeMap<>();
 		try {
 			JSONObject o = new JSONObject(raw);
-			for (java.util.Iterator<String> it = o.keys(); it.hasNext();) {
+			for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) {
 				String k = it.next();
 				try {
 					parsed.put(Integer.valueOf(k.trim()), o.getString(k));
 				} catch (NumberFormatException | JSONException ignored) {
-					// A key that is not an id is skipped.
+					// a key that is not an id is simply not part of the table
 				}
 			}
 		} catch (JSONException ignored) {
-			// tagNames is validated before it is stored, so this is only a safeguard.
+			// never stored malformed, but be safe: no names beats a thrown loop
 		}
 		tagNameCache = parsed;
 		lastTagNames = raw;
 		return parsed;
 	}
 
+	/** {@return the configured name for this tag id, or null when the table has none}. */
 	public String tagName(int id) {
 		String n = tagNameMap().get(id);
 		return n == null || n.isEmpty() ? null : n;
@@ -454,22 +339,12 @@ public class AprilTagConfig {
 		for (int i = 0; i < s.length(); i++) {
 			char c = s.charAt(i);
 			switch (c) {
-				case '"' :
-					sb.append("\\\"");
-					break;
-				case '\\' :
-					sb.append("\\\\");
-					break;
-				case '\n' :
-					sb.append("\\n");
-					break;
-				case '\r' :
-					sb.append("\\r");
-					break;
-				case '\t' :
-					sb.append("\\t");
-					break;
-				default :
+				case '"': sb.append("\\\""); break;
+				case '\\': sb.append("\\\\"); break;
+				case '\n': sb.append("\\n"); break;
+				case '\r': sb.append("\\r"); break;
+				case '\t': sb.append("\\t"); break;
+				default:
 					if (c < 0x20) {
 						sb.append(String.format(java.util.Locale.US, "\\u%04x", (int) c));
 					} else {
@@ -478,58 +353,6 @@ public class AprilTagConfig {
 			}
 		}
 		return sb.toString();
-	}
-
-	/** Anything other than a known focus mode falls back to leaving focus alone. */
-	public static String normalizeFocusMode(String raw) {
-		String m = raw == null ? "" : raw.trim().toUpperCase(java.util.Locale.US);
-		for (String known : FOCUS_MODES) {
-			if (known.equals(m)) {
-				return known;
-			}
-		}
-		return FOCUS_UNCHANGED;
-	}
-
-	/**
-	 * Resolution/stream-format combinations to try, best first, as
-	 * {@code [resolutionIndex, STREAM_YUY2|STREAM_MJPEG]} pairs, de-duplicated.
-	 *
-	 * <p>Why a ladder: no single format/resolution works on every FTC webcam.
-	 * Arducam global-shutter cameras (OV9281 and kin) stream 1280x720 and
-	 * 1280x800 in YUY2 but 640x480 only in MJPEG - asking them for 640x480 YUY2
-	 * (the old default) is a black screen with zero detections. Logitech
-	 * cameras stream YUY2 everywhere but can run out of USB bandwidth at 720p
-	 * on a shared hub, where MJPEG also works. AUTO therefore prefers MJPEG
-	 * (compressed, far less bandwidth, and the only option below 720p on
-	 * Arducam), then the other format at the requested resolution, then the
-	 * resolutions known to work broadly. The OpMode walks this list only when
-	 * a portal never reaches STREAMING with frames.
-	 */
-	public static java.util.List<int[]> streamLadder(int res, int fmt) {
-		int wantRes = clampInt(res, 0, RES_W.length - 1);
-		int wantFmt = clampInt(fmt, STREAM_AUTO, STREAM_MJPEG);
-		int preferred = wantFmt == STREAM_YUY2 ? STREAM_YUY2 : STREAM_MJPEG;
-		int other = preferred == STREAM_MJPEG ? STREAM_YUY2 : STREAM_MJPEG;
-		java.util.List<int[]> out = new java.util.ArrayList<>();
-		addCombo(out, wantRes, preferred);
-		addCombo(out, wantRes, other);
-		addCombo(out, 1, STREAM_MJPEG);
-		addCombo(out, 1, STREAM_YUY2);
-		addCombo(out, 0, STREAM_MJPEG);
-		addCombo(out, 2, STREAM_MJPEG);
-		addCombo(out, 3, STREAM_MJPEG);
-		addCombo(out, 3, STREAM_YUY2);
-		return out;
-	}
-
-	private static void addCombo(java.util.List<int[]> out, int res, int fmt) {
-		for (int[] c : out) {
-			if (c[0] == res && c[1] == fmt) {
-				return;
-			}
-		}
-		out.add(new int[]{res, fmt});
 	}
 
 	private static int clampInt(int v, int lo, int hi) {

@@ -1,5 +1,6 @@
-package org.firstinspires.ftc.teamcode.mechanisms.vision;
+package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.teamcode.mechanisms.vision.AprilTagConfig;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
@@ -8,12 +9,20 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Scorability rules for hive cell targets, from the FTC AprilTag Clusters tech tip. A cluster
- * is scorable when its name matches the selected alliance (R or B prefix, ANY accepts both)
- * and its roll is within {@code maxRollDeg}, which keeps upside-down cells out.
+ * "Should the robot actually aim at this?" rules for BIOBUZZ-style targets, per the FTC
+ * AprilTag Clusters tech tip (ftc-docs.firstinspires.org).
  *
- * <p>The cluster percentage and decision margin filters are off by default. Cluster detections
- * always carry metadata; single detections do not when the library has no entry for the id.
+ * Two conditions decide if a cluster is scorable from the robot's camera:
+ *   1. Alliance colour - the cluster name starts with R (red) or B (blue); it must match
+ *      the alliance the robot is on (config.alliance, or ANY to accept both).
+ *   2. Roll - a scorable cell's cluster is roughly right-side up. If |ftcPose.roll| is
+ *      less than maxRollDeg (default 90) the cluster is upright; outside that range it is
+ *      upside down and not scorable.
+ *
+ * Extra health filters (optional, default off): percent of cluster tags visible, and the
+ * single-tag decision margin. Cluster detections always carry metadata (the SDK needs it
+ * to know the tag belongs to a cluster); single detections may have null metadata when the
+ * tag family/library has no entry for that id.
  */
 public class AprilTagTargeting {
 
@@ -25,6 +34,7 @@ public class AprilTagTargeting {
 			return false;
 		}
 
+		// Rule 2 from the tech tip: upright means |roll| <= threshold.
 		if (Math.abs(detection.ftcPose.roll) > config.maxRollDeg) {
 			return false;
 		}
@@ -46,7 +56,7 @@ public class AprilTagTargeting {
 			if (single.decisionMargin < config.minDecisionMargin) {
 				return false;
 			}
-			// Unknown ids have null metadata, so there is no alliance to reject on.
+			// Unknown ids have null metadata - no name, so no alliance hint to reject.
 			if (single.metadata != null && !allianceOk(single.metadata.name, config.alliance)) {
 				return false;
 			}
@@ -56,17 +66,22 @@ public class AprilTagTargeting {
 		return false;
 	}
 
+	/**
+	 * True when the name does not carry an alliance hint, or when its leading R/B matches
+	 * the configured alliance. ANY accepts everything.
+	 */
 	static boolean allianceOk(String name, String alliance) {
 		if (alliance == null || alliance.equals("ANY") || name == null || name.isEmpty()) {
 			return true;
 		}
 		char hint = Character.toUpperCase(name.charAt(0));
 		if (hint != 'R' && hint != 'B') {
-			return true; // unprefixed names are not filtered
+			return true; // name has no alliance prefix (e.g. "HIVE CELL") - do not filter
 		}
 		return hint == alliance.charAt(0);
 	}
 
+	/** Best scorable target = closest one; null when nothing is currently scorable. */
 	public static AprilTagDetection bestTarget(List<AprilTagDetection> detections, AprilTagConfig config) {
 		AprilTagDetection best = null;
 		double bestRange = Double.MAX_VALUE;
@@ -83,8 +98,10 @@ public class AprilTagTargeting {
 	}
 
 	/**
-	 * Explains the closest detection, since that is the one a driver is watching. "No tags in view"
-	 * would be wrong when the alliance filter is hiding a visible tag.
+	 * One short line saying why nothing is scorable - "no tags in view" is not useful when a tag
+	 * is plainly on screen and the alliance filter is quietly throwing it away.
+	 *
+	 * <p>Explains the closest detection, because that is the one a driver is looking at.
 	 */
 	public static String noTargetReason(List<AprilTagDetection> detections, AprilTagConfig config) {
 		if (detections == null || detections.isEmpty()) {
