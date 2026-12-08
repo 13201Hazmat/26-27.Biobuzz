@@ -17,7 +17,10 @@ public class AprilTagWebcamExample extends OpMode {
     @Override
     public void loop() {
         aprilTagWebcam.update();
-        AprilTagDetection id20 = aprilTagWebcam.getTagBySpecificId(20);
-        aprilTagWebcam.debug(id20);
+//        AprilTagDetection id20 = aprilTagWebcam.getTagBySpecificId(20);
+//        aprilTagWebcam.debug(id20);
+        telemetry.addData("Can See April Tag", aprilTagWebcam.canSeeTag());
+        telemetry.addData("Relocalization Pose", aprilTagWebcam.getPedroPose());
+        telemetry.update();
     }
 }

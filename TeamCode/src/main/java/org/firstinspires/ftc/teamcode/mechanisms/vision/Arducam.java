@@ -50,12 +50,23 @@ public class Arducam implements Mechanism {
 	}
 
 	public void update() {
-		detectedTags = aprilTagProcessor.getDetections();
+		if(aprilTagProcessor != null) {
+			detectedTags = aprilTagProcessor.getDetections();
+		}
 	}
 
 	public List<AprilTagDetection> getDetectedTags() {
 		return this.detectedTags;
 	}
+
+	public boolean canSeeTag() {
+		if (aprilTagProcessor == null) {
+			return false;
+		}
+		List<AprilTagDetection> detections = aprilTagProcessor.getDetections();
+		return detections != null && !detections.isEmpty();
+	}
+
 	public AprilTagDetection getTagBySpecificId(int id) {
 		for(AprilTagDetection detection: detectedTags) {
 			AprilTagSingleDetection det = (AprilTagSingleDetection) detection;
