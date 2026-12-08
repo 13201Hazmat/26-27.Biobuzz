@@ -10,9 +10,38 @@ import org.json.JSONObject;
  */
 public class AprilTagConfig {
 
-	public static final String[] RES_NAMES = {"640 x 480", "1280 x 720"};
-	public static final int[] RES_W = {640, 1280};
-	public static final int[] RES_H = {480, 720};
+	public static final String[] RES_NAMES = {"640 x 480", "1280 x 720", "800 x 600", "1280 x 800"};
+	public static final int[] RES_W = {640, 1280, 800, 1280};
+	public static final int[] RES_H = {480, 720, 600, 800};
+
+	/** Stream formats. AUTO lets the OpMode retry MJPEG/YUY2 until the camera streams. */
+	public static final int STREAM_AUTO = 0;
+	public static final int STREAM_YUY2 = 1;
+	public static final int STREAM_MJPEG = 2;
+	public static final String[] STREAM_NAMES = {"AUTO", "YUY2", "MJPEG"};
+
+	/**
+	 * Detector tag families. The FTC field tags (hive cells included) are
+	 * {@code TAG_36h11}; tags printed from another source are often
+	 * {@code TAG_25h9} or {@code TAG_16h5}, and a 36h11 detector never fires on
+	 * them - the count stays 0 no matter what the camera sees, so nothing gets
+	 * boxed on the stream either.
+	 */
+	public static final String[] TAG_FAMILIES = {"TAG_36h11", "TAG_25h9", "TAG_16h5",
+			"TAG_standard41h12"};
+	public static final String TAG_FAMILY_DEFAULT = "TAG_36h11";
+
+	/** Focus modes offered on the dashboard. UNCHANGED never touches the camera. */
+	public static final String FOCUS_UNCHANGED = "UNCHANGED";
+	public static final String FOCUS_AUTO = "AUTO";
+	public static final String FOCUS_CONTINUOUS = "CONTINUOUS";
+	public static final String FOCUS_FIXED = "FIXED";
+	public static final String FOCUS_INFINITY = "INFINITY";
+	public static final String FOCUS_MACRO = "MACRO";
+	public static final String[] FOCUS_MODES = {FOCUS_UNCHANGED, FOCUS_AUTO, FOCUS_CONTINUOUS,
+			FOCUS_FIXED, FOCUS_INFINITY, FOCUS_MACRO};
+	/** Focus length sentinel: leave the camera's focus length alone. */
+	public static final double FOCUS_LENGTH_UNCHANGED = -1;
 
 	public static final long EXPOSURE_AUTO = -1;
 	public static final int GAIN_UNCHANGED = -1;
@@ -51,7 +80,13 @@ public class AprilTagConfig {
 	 * OpMode loop, never serialized.
 	 */
 	public volatile boolean pushTagSize = false;
-	public volatile int resolution = 0;
+	/**
+	 * Index into {@link #RES_W}/{@link #RES_H}. Defaults to 1280x720: it is the
+	 * lowest resolution every known FTC webcam (Logitech and Arducam alike)
+	 * streams in YUY2, and Arducam global-shutter cameras stream nothing at
+	 * 640x480 in YUY2 at all - that was the black-screen bug.
+	 */
+	public volatile int resolution = 1;
 	/**
 	 * Higher values trade recall for speed: a 24 px tag at 2x is 12 px and may drop
 	 * out.
@@ -59,16 +94,45 @@ public class AprilTagConfig {
 	public volatile float decimation = 1f;
 	public volatile long exposureUs = EXPOSURE_AUTO;
 	public volatile int gain = GAIN_UNCHANGED;
+	/** One of {@link #STREAM_AUTO}/{@link #STREAM_YUY2}/{@link #STREAM_MJPEG}. */
+	public volatile int streamFormat = STREAM_AUTO;
+	/**
+	 * Autofocus mode. Defaults to CONTINUOUS (the camera keeps focusing for
+	 * video). Fixed-focus lenses (Arducam OV9281) report no supported mode and
+	 * the dashboard says so instead of offering a slider that does nothing.
+	 */
+	public volatile String focusMode = FOCUS_CONTINUOUS;
+	/** Manual focus length for {@link #FOCUS_FIXED}; -1 leaves it alone. */
+	public volatile double focusLength = FOCUS_LENGTH_UNCHANGED;
 	/** Real tag side length in inches. Every range is derived from it. */
 	public volatile double tagSizeIn = 5.0;
+	/** One of {@link #TAG_FAMILIES}; the family the detector is built for. */
+	public volatile String tagFamily = TAG_FAMILY_DEFAULT;
 	public volatile double fovDeg = 65.0;
-	public volatile String alliance = "RED";
+	/**
+	 * Defaults to ANY so a first run shows every tag as a target while tuning;
+	 * set RED or BLUE for a match so only your alliance's tags are targets.
+	 * Detection listing never depends on this either way.
+	 */
+	public volatile String alliance = "ANY";
 	public volatile double maxRollDeg = 90.0;
 	public volatile int minClusterPercent = 0;
 	public volatile float minDecisionMargin = 0f;
 	public volatile String poseSolver = POSE_SOLVER_DEFAULT;
+	/**
+	 * Retained for JSON compatibility with older dashboard posts. Detections are
+	 * always listed now, scorable or not, so this no longer hides anything.
+	 */
 	public volatile boolean showUnscorable = true;
 	public volatile boolean liveView = false;
+	/**
+	 * True when the camera is mounted upside down (rotated 180 degrees about its
+	 * lens axis). Webcam frames are rotated back before detection, so poses,
+	 * boxes and the live view all read upright. Limelight results cannot be
+	 * re-imaged, so {@code LimelightBridge} applies the equivalent correction to
+	 * bearing, elevation, roll and camera-space x/y instead.
+	 */
+	public volatile boolean flipUpsideDown = false;
 
 	/** Pitch of an upright cell's tag cluster. Calibrate it from the dashboard. */
 	public volatile double hiveBaselinePitchDeg = 0.0;
@@ -128,6 +192,15 @@ public class AprilTagConfig {
 				exposureUs = o.getLong("exposureUs");
 			if (o.has("gain"))
 				gain = o.getInt("gain");
+			if (o.has("streamFormat"))
+				streamFormat = clampInt(o.getInt("streamFormat"), STREAM_AUTO, STREAM_MJPEG);
+			if (o.has("focusMode"))
+				focusMode = normalizeFocusMode(o.getString("focusMode"));
+			if (o.has("focusLength")) {
+				double fl = o.getDouble("focusLength");
+				focusLength = (fl < 0 || Double.isNaN(fl) || Double.isInfinite(fl))
+						? FOCUS_LENGTH_UNCHANGED : fl;
+			}
 			if (o.has("alliance"))
 				alliance = o.getString("alliance").toUpperCase();
 			if (o.has("maxRollDeg"))
@@ -138,10 +211,14 @@ public class AprilTagConfig {
 				minDecisionMargin = (float) o.getDouble("minDecisionMargin");
 			if (o.has("poseSolver"))
 				poseSolver = o.getString("poseSolver");
+			if (o.has("tagFamily"))
+				tagFamily = normalizeFamily(o.getString("tagFamily"));
 			if (o.has("showUnscorable"))
 				showUnscorable = o.getBoolean("showUnscorable");
 			if (o.has("liveView"))
 				liveView = o.getBoolean("liveView");
+			if (o.has("flipUpsideDown"))
+				flipUpsideDown = o.getBoolean("flipUpsideDown");
 			if (o.has("hiveBaselinePitchDeg"))
 				hiveBaselinePitchDeg = o.getDouble("hiveBaselinePitchDeg");
 			if (o.has("hiveTippedThresholdDeg")) {
@@ -184,6 +261,9 @@ public class AprilTagConfig {
 		decimation = d.decimation;
 		exposureUs = d.exposureUs;
 		gain = d.gain;
+		streamFormat = d.streamFormat;
+		focusMode = d.focusMode;
+		focusLength = d.focusLength;
 		tagSizeIn = d.tagSizeIn;
 		fovDeg = d.fovDeg;
 		alliance = d.alliance;
@@ -191,8 +271,10 @@ public class AprilTagConfig {
 		minClusterPercent = d.minClusterPercent;
 		minDecisionMargin = d.minDecisionMargin;
 		poseSolver = d.poseSolver;
+		tagFamily = d.tagFamily;
 		showUnscorable = d.showUnscorable;
 		liveView = d.liveView;
+		flipUpsideDown = d.flipUpsideDown;
 		hiveBaselinePitchDeg = d.hiveBaselinePitchDeg;
 		hiveTippedThresholdDeg = d.hiveTippedThresholdDeg;
 		dirty = true;
@@ -212,6 +294,9 @@ public class AprilTagConfig {
 		field(sb, "decimation", decimation, 1).append(',');
 		field(sb, "exposureUs", (double) exposureUs).append(',');
 		field(sb, "gain", (double) gain).append(',');
+		field(sb, "streamFormat", (double) streamFormat).append(',');
+		field(sb, "focusMode", focusMode).append(',');
+		field(sb, "focusLength", focusLength, 3).append(',');
 		field(sb, "tagSizeIn", tagSizeIn, 2).append(',');
 		field(sb, "fovDeg", fovDeg, 1).append(',');
 		field(sb, "alliance", alliance).append(',');
@@ -219,8 +304,10 @@ public class AprilTagConfig {
 		field(sb, "minClusterPercent", (double) minClusterPercent).append(',');
 		field(sb, "minDecisionMargin", minDecisionMargin, 1).append(',');
 		field(sb, "poseSolver", poseSolver).append(',');
+		field(sb, "tagFamily", tagFamily).append(',');
 		field(sb, "showUnscorable", showUnscorable).append(',');
 		field(sb, "liveView", liveView).append(',');
+		field(sb, "flipUpsideDown", flipUpsideDown).append(',');
 		field(sb, "hiveBaselinePitchDeg", hiveBaselinePitchDeg, 1).append(',');
 		field(sb, "hiveTippedThresholdDeg", hiveTippedThresholdDeg, 1);
 		sb.append('}');
@@ -253,6 +340,17 @@ public class AprilTagConfig {
 			}
 		}
 		return MODE_WEBCAM;
+	}
+
+	/** Anything outside {@link #TAG_FAMILIES} falls back to the FTC field family. */
+	public static String normalizeFamily(String raw) {
+		String f = raw == null ? "" : raw.trim();
+		for (String known : TAG_FAMILIES) {
+			if (known.equals(f)) {
+				return known;
+			}
+		}
+		return TAG_FAMILY_DEFAULT;
 	}
 
 	/**
@@ -380,6 +478,58 @@ public class AprilTagConfig {
 			}
 		}
 		return sb.toString();
+	}
+
+	/** Anything other than a known focus mode falls back to leaving focus alone. */
+	public static String normalizeFocusMode(String raw) {
+		String m = raw == null ? "" : raw.trim().toUpperCase(java.util.Locale.US);
+		for (String known : FOCUS_MODES) {
+			if (known.equals(m)) {
+				return known;
+			}
+		}
+		return FOCUS_UNCHANGED;
+	}
+
+	/**
+	 * Resolution/stream-format combinations to try, best first, as
+	 * {@code [resolutionIndex, STREAM_YUY2|STREAM_MJPEG]} pairs, de-duplicated.
+	 *
+	 * <p>Why a ladder: no single format/resolution works on every FTC webcam.
+	 * Arducam global-shutter cameras (OV9281 and kin) stream 1280x720 and
+	 * 1280x800 in YUY2 but 640x480 only in MJPEG - asking them for 640x480 YUY2
+	 * (the old default) is a black screen with zero detections. Logitech
+	 * cameras stream YUY2 everywhere but can run out of USB bandwidth at 720p
+	 * on a shared hub, where MJPEG also works. AUTO therefore prefers MJPEG
+	 * (compressed, far less bandwidth, and the only option below 720p on
+	 * Arducam), then the other format at the requested resolution, then the
+	 * resolutions known to work broadly. The OpMode walks this list only when
+	 * a portal never reaches STREAMING with frames.
+	 */
+	public static java.util.List<int[]> streamLadder(int res, int fmt) {
+		int wantRes = clampInt(res, 0, RES_W.length - 1);
+		int wantFmt = clampInt(fmt, STREAM_AUTO, STREAM_MJPEG);
+		int preferred = wantFmt == STREAM_YUY2 ? STREAM_YUY2 : STREAM_MJPEG;
+		int other = preferred == STREAM_MJPEG ? STREAM_YUY2 : STREAM_MJPEG;
+		java.util.List<int[]> out = new java.util.ArrayList<>();
+		addCombo(out, wantRes, preferred);
+		addCombo(out, wantRes, other);
+		addCombo(out, 1, STREAM_MJPEG);
+		addCombo(out, 1, STREAM_YUY2);
+		addCombo(out, 0, STREAM_MJPEG);
+		addCombo(out, 2, STREAM_MJPEG);
+		addCombo(out, 3, STREAM_MJPEG);
+		addCombo(out, 3, STREAM_YUY2);
+		return out;
+	}
+
+	private static void addCombo(java.util.List<int[]> out, int res, int fmt) {
+		for (int[] c : out) {
+			if (c[0] == res && c[1] == fmt) {
+				return;
+			}
+		}
+		out.add(new int[]{res, fmt});
 	}
 
 	private static int clampInt(int v, int lo, int hi) {

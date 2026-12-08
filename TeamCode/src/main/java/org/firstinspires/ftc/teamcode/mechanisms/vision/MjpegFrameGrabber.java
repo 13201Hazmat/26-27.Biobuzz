@@ -19,20 +19,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Encodes VisionPortal frames as JPEG for {@code GET /stream.mjpg}, boxing
- * every detected tag.
+ * Encodes VisionPortal frames as JPEG for {@code GET /stream.mjpg}, boxing every detected tag.
  *
- * <p>
- * Runs on the camera thread beside the AprilTag processor and does nothing
- * while no browser is watching. Output is capped near the camera's own rate and
- * uses reduced JPEG quality rather than reduced resolution: a 640x480 frame at
- * quality 70 is a few tens of kB, small enough for wifi alongside the JSON
- * polling.
+ * <p>Runs on the camera thread beside the AprilTag processor and does nothing while no browser
+ * is watching. Output is capped near the camera's own rate and uses reduced JPEG quality rather
+ * than reduced resolution: a 640x480 frame at quality 70 is a few tens of kB, small enough for
+ * wifi alongside the JSON polling.
  *
- * <p>
- * Register it before the AprilTag processor so it sees the unmodified frame.
- * Boxes come from the previous loop's detections, so they trail the image by
- * about a frame.
+ * <p>Register it before the AprilTag processor so it sees the unmodified frame. Boxes come from
+ * the previous loop's detections, so they trail the image by about a frame.
  */
 public class MjpegFrameGrabber implements VisionProcessor {
 
@@ -56,13 +51,12 @@ public class MjpegFrameGrabber implements VisionProcessor {
 	}
 
 	/**
-	 * Detections to box on the next frame. The list is replaced whole, never
-	 * edited, so the camera thread can read it while the loop builds the next one.
+	 * Detections to box on the next frame. The list is replaced whole, never edited, so the camera
+	 * thread can read it while the loop builds the next one.
 	 */
 	public void setDetections(List<AprilTagDetection> detections) {
 		this.detections = detections == null
-			? java.util.Collections.<AprilTagDetection>emptyList()
-			: detections;
+				? java.util.Collections.<AprilTagDetection>emptyList() : detections;
 	}
 
 	public String error() {
@@ -102,8 +96,8 @@ public class MjpegFrameGrabber implements VisionProcessor {
 	}
 
 	/**
-	 * Only single detections have corners. A cluster has one pose and no per-tag
-	 * pixels, so clusters are not boxed.
+	 * Only single detections have corners. A cluster has one pose and no per-tag pixels, so
+	 * clusters are not boxed.
 	 */
 	private void annotate() {
 		List<AprilTagDetection> current = detections;
@@ -128,27 +122,21 @@ public class MjpegFrameGrabber implements VisionProcessor {
 				top = Math.min(top, corners[i].y);
 			}
 			String label = tag.ftcPose == null
-				? "ID " + tag.id
-				: String.format(Locale.US, "ID %d  %.0f in", tag.id, tag.ftcPose.range);
-			// Keep the label inside the frame; a tag at the top edge would put it
-			// off-image.
+					? "ID " + tag.id
+					: String.format(Locale.US, "ID %d  %.0f in", tag.id, tag.ftcPose.range);
+			// Keep the label inside the frame; a tag at the top edge would put it off-image.
 			Point at = new Point(left, Math.max(top - 6, 14));
-			Imgproc.putText(
-				bgr, label, new Point(at.x + 1, at.y + 1),
-				Imgproc.FONT_HERSHEY_SIMPLEX, scale, LABEL_SHADOW, 3, Imgproc.LINE_AA, false
-			);
-			Imgproc.putText(
-				bgr, label, at,
-				Imgproc.FONT_HERSHEY_SIMPLEX, scale, TAG_COLOR, 1, Imgproc.LINE_AA, false
-			);
+			Imgproc.putText(bgr, label, new Point(at.x + 1, at.y + 1),
+					Imgproc.FONT_HERSHEY_SIMPLEX, scale, LABEL_SHADOW, 3, Imgproc.LINE_AA, false);
+			Imgproc.putText(bgr, label, at,
+					Imgproc.FONT_HERSHEY_SIMPLEX, scale, TAG_COLOR, 1, Imgproc.LINE_AA, false);
 		}
 	}
 
 	@Override
 	public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight,
-		float scaleBmpPxToCanvasPx, float scaleCanvasDensity,
-		Object userContext) {
-		// No Driver Station overlay. The boxes are drawn into the JPEG sent to the
-		// browser.
+							float scaleBmpPxToCanvasPx, float scaleCanvasDensity,
+							Object userContext) {
+		// No Driver Station overlay. The boxes are drawn into the JPEG sent to the browser.
 	}
 }

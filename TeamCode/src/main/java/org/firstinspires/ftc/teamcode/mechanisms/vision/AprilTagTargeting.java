@@ -8,15 +8,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Scorability rules for hive cell targets, from the FTC AprilTag Clusters tech
- * tip. A cluster is scorable when its name matches the selected alliance (R or
- * B prefix, ANY accepts both) and its roll is within {@code maxRollDeg}, which
- * keeps upside-down cells out.
+ * Scorability rules for hive cell targets, from the FTC AprilTag Clusters tech tip. A cluster
+ * is scorable when its name matches the selected alliance (R or B prefix, ANY accepts both)
+ * and its roll is within {@code maxRollDeg}, which keeps upside-down cells out.
  *
- * <p>
- * The cluster percentage and decision margin filters are off by default.
- * Cluster detections always carry metadata; single detections do not when the
- * library has no entry for the id.
+ * <p>The cluster percentage and decision margin filters are off by default. Cluster detections
+ * always carry metadata; single detections do not when the library has no entry for the id.
  */
 public class AprilTagTargeting {
 
@@ -40,8 +37,7 @@ public class AprilTagTargeting {
 			if (cluster.percentClusterFound < config.minClusterPercent) {
 				return false;
 			}
-			// Cluster detections always have metadata, so the alliance check always
-			// applies.
+			// Cluster detections always have metadata, so the alliance check always applies.
 			return allianceOk(cluster.metadata.name, config.alliance);
 		}
 
@@ -87,9 +83,8 @@ public class AprilTagTargeting {
 	}
 
 	/**
-	 * Explains the closest detection, since that is the one a driver is watching.
-	 * "No tags in view" would be wrong when the alliance filter is hiding a visible
-	 * tag.
+	 * Explains the closest detection, since that is the one a driver is watching. "No tags in view"
+	 * would be wrong when the alliance filter is hiding a visible tag.
 	 */
 	public static String noTargetReason(List<AprilTagDetection> detections, AprilTagConfig config) {
 		if (detections == null || detections.isEmpty()) {
@@ -98,7 +93,7 @@ public class AprilTagTargeting {
 		AprilTagDetection nearest = null;
 		for (AprilTagDetection d : detections) {
 			if (d != null && d.ftcPose != null
-				&& (nearest == null || d.ftcPose.range < nearest.ftcPose.range)) {
+					&& (nearest == null || d.ftcPose.range < nearest.ftcPose.range)) {
 				nearest = d;
 			}
 		}
@@ -107,11 +102,8 @@ public class AprilTagTargeting {
 		}
 		String name = labelOf(nearest);
 		if (Math.abs(nearest.ftcPose.roll) > config.maxRollDeg) {
-			return String.format(
-				Locale.US, "%s: roll %.0f deg is past the %.0f deg limit - "
-					+ "the cell looks upside down",
-				name, nearest.ftcPose.roll, config.maxRollDeg
-			);
+			return String.format(Locale.US, "%s: roll %.0f deg is past the %.0f deg limit - "
+					+ "the cell looks upside down", name, nearest.ftcPose.roll, config.maxRollDeg);
 		}
 		if (nearest instanceof AprilTagClusterDetection) {
 			AprilTagClusterDetection cluster = (AprilTagClusterDetection) nearest;
@@ -119,10 +111,8 @@ public class AprilTagTargeting {
 				return name + ": the SDK has no metadata for this cluster";
 			}
 			if (cluster.percentClusterFound < config.minClusterPercent) {
-				return String.format(
-					Locale.US, "%s: %d%% of the cluster visible, min is %d%%",
-					name, cluster.percentClusterFound, config.minClusterPercent
-				);
+				return String.format(Locale.US, "%s: %d%% of the cluster visible, min is %d%%",
+						name, cluster.percentClusterFound, config.minClusterPercent);
 			}
 			if (!allianceOk(cluster.metadata.name, config.alliance)) {
 				return name + ": " + allianceMismatch(cluster.metadata.name, config.alliance);
@@ -130,10 +120,8 @@ public class AprilTagTargeting {
 		} else if (nearest instanceof AprilTagSingleDetection) {
 			AprilTagSingleDetection single = (AprilTagSingleDetection) nearest;
 			if (single.decisionMargin < config.minDecisionMargin) {
-				return String.format(
-					Locale.US, "%s: decision margin %.0f, min is %.0f",
-					name, single.decisionMargin, config.minDecisionMargin
-				);
+				return String.format(Locale.US, "%s: decision margin %.0f, min is %.0f",
+						name, single.decisionMargin, config.minDecisionMargin);
 			}
 			if (single.metadata != null && !allianceOk(single.metadata.name, config.alliance)) {
 				return name + ": " + allianceMismatch(single.metadata.name, config.alliance);

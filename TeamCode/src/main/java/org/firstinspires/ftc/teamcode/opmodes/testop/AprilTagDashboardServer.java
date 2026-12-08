@@ -20,14 +20,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Dashboard HTTP server. It uses plain sockets instead of
- * com.sun.net.httpserver so the same class compiles on the Android FTC runtime
- * and on a desktop JVM for the unit tests.
+ * Dashboard HTTP server. It uses plain sockets instead of com.sun.net.httpserver so the same
+ * class compiles on the Android FTC runtime and on a desktop JVM for the unit tests.
  *
- * GET / the tuning page, embedded so it works without internet GET /api/state
- * JSON snapshot of camera, detections and config GET /stream.mjpg live camera
- * view POST /api/config JSON of the settings that changed, applied on the
- * OpMode loop
+ *   GET  /              the tuning page, embedded so it works without internet
+ *   GET  /api/state     JSON snapshot of camera, detections and config
+ *   GET  /stream.mjpg   live camera view
+ *   POST /api/config    JSON of the settings that changed, applied on the OpMode loop
  */
 public class AprilTagDashboardServer {
 
@@ -35,18 +34,13 @@ public class AprilTagDashboardServer {
 		/** Latest state JSON, built on the OpMode loop thread. */
 		String snapshotJson();
 
-		/**
-		 * Partial config JSON from the dashboard. Implementations must be thread-safe.
-		 */
+		/** Partial config JSON from the dashboard. Implementations must be thread-safe. */
 		void applyConfig(String jsonBody);
 	}
 
 	public static final int PORT = 8080;
-	/**
-	 * Used when {@link #PORT} is taken, which is always the case on a Control Hub:
-	 * the Robot Controller app serves OnBot Java on 8080. 8081 is skipped and left
-	 * unused.
-	 */
+	/** Used when {@link #PORT} is taken, which is always the case on a Control Hub: the Robot
+	 *  Controller app serves OnBot Java on 8080. 8081 is skipped and left unused. */
 	private static final int[] ALT_PORTS = {8082, 8083, 8084, 8085, 8086, 8087, 8088, 8089};
 
 	private final Backend backend;
@@ -58,33 +52,21 @@ public class AprilTagDashboardServer {
 	private volatile byte[] latestJpeg;
 	private volatile long latestJpegSeq;
 	private volatile long latestJpegAtMs;
-	/**
-	 * Guards the frame and wakes waiting viewers as soon as a new one is published.
-	 */
+	/** Guards the frame and wakes waiting viewers as soon as a new one is published. */
 	private final Object frameLock = new Object();
-	/**
-	 * Last time the page asked for video. Keeps frames flowing after a 503 retry.
-	 */
+	/** Last time the page asked for video. Keeps frames flowing after a 503 retry. */
 	private volatile long lastStreamRequestMs;
 	/** Each viewer holds a thread and a socket, so the count is capped. */
-	private final java.util.concurrent.atomic.AtomicInteger streamViewers = new java.util.concurrent.atomic.AtomicInteger();
+	private final java.util.concurrent.atomic.AtomicInteger streamViewers =
+			new java.util.concurrent.atomic.AtomicInteger();
 	private static final int MAX_STREAM_VIEWERS = 4;
 
-	/**
-	 * An upstream MJPEG feed to republish as this server's live view, or "" for
-	 * none. The Limelight serves its own video on port 5802, and the page still
-	 * asks this port for it.
-	 */
+	/** An upstream MJPEG feed to republish as this server's live view, or "" for none. The
+	 *  Limelight serves its own video on port 5802, and the page still asks this port for it. */
 	private volatile String relayUrl = "";
-	/**
-	 * Incremented whenever {@link #relayUrl} changes, so the relay drops the source
-	 * it was on.
-	 */
+	/** Incremented whenever {@link #relayUrl} changes, so the relay drops the source it was on. */
 	private volatile int relayGeneration;
-	/**
-	 * The open upstream connection, so a source change can abandon it instead of
-	 * waiting.
-	 */
+	/** The open upstream connection, so a source change can abandon it instead of waiting. */
 	private volatile HttpURLConnection relayConnection;
 
 	public AprilTagDashboardServer(Backend backend) throws IOException {
@@ -122,27 +104,24 @@ public class AprilTagDashboardServer {
 		relay.start();
 	}
 
-	/**
-	 * The port the dashboard actually ended up on; not {@link #PORT} when 8080 was
-	 * busy.
-	 */
+	/** The port the dashboard actually ended up on; not {@link #PORT} when 8080 was busy. */
 	public int port() {
 		return port;
 	}
 
 	/**
-	 * True while a browser is watching, so encoding can be skipped otherwise. A
-	 * recent request counts too: a viewer only exists after the first frame, and
-	 * without this the page's 503 retry would never be answered.
+	 * True while a browser is watching, so encoding can be skipped otherwise. A recent request
+	 * counts too: a viewer only exists after the first frame, and without this the page's 503
+	 * retry would never be answered.
 	 */
 	public boolean wantsFrames() {
 		return streamViewers.get() > 0
-			|| System.currentTimeMillis() - lastStreamRequestMs < 10_000;
+				|| System.currentTimeMillis() - lastStreamRequestMs < 10_000;
 	}
 
 	/**
-	 * Called from the camera thread once per encoded frame, only while
-	 * {@link #wantsFrames()} is true.
+	 * Called from the camera thread once per encoded frame, only while {@link #wantsFrames()} is
+	 * true.
 	 */
 	public void publishFrame(byte[] jpeg) {
 		if (jpeg == null || jpeg.length == 0) {
@@ -157,11 +136,10 @@ public class AprilTagDashboardServer {
 	}
 
 	/**
-	 * Points the live view at a camera that streams on its own, such as the
-	 * Limelight's feed on port 5802. The browser keeps asking this server for
-	 * {@code /stream.mjpg}, so it works over wifi and {@code adb reverse} like the
-	 * webcam does. The feed is only opened while a page is watching. {@code ""}
-	 * turns it off.
+	 * Points the live view at a camera that streams on its own, such as the Limelight's feed on
+	 * port 5802. The browser keeps asking this server for {@code /stream.mjpg}, so it works over
+	 * wifi and {@code adb reverse} like the webcam does. The feed is only opened while a page is
+	 * watching. {@code ""} turns it off.
 	 */
 	public void setRelayUrl(String url) {
 		String next = url == null ? "" : url.trim();
@@ -234,10 +212,9 @@ public class AprilTagDashboardServer {
 	}
 
 	/**
-	 * One JPEG from a multipart MJPEG response. The Limelight sends a
-	 * Content-Length with every part, which is read exactly; feeds without one are
-	 * framed on the JPEG's own start and end markers. Null means the feed ended and
-	 * the relay reconnects.
+	 * One JPEG from a multipart MJPEG response. The Limelight sends a Content-Length with every
+	 * part, which is read exactly; feeds without one are framed on the JPEG's own start and end
+	 * markers. Null means the feed ended and the relay reconnects.
 	 */
 	private static byte[] readMjpegFrame(InputStream in) throws IOException {
 		int length = -1;
@@ -272,10 +249,7 @@ public class AprilTagDashboardServer {
 		return jpeg;
 	}
 
-	/**
-	 * Frames the next JPEG on its FF D8 / FF D9 markers, for feeds that send no
-	 * lengths.
-	 */
+	/** Frames the next JPEG on its FF D8 / FF D9 markers, for feeds that send no lengths. */
 	private static byte[] readJpegByMarkers(InputStream in) throws IOException {
 		int prev = -1;
 		while (true) {
@@ -321,17 +295,14 @@ public class AprilTagDashboardServer {
 				}
 			}
 		}
-		throw new IOException(
-			"no free port for the dashboard (" + PORT + ", then "
-				+ ALT_PORTS[0] + "-" + ALT_PORTS[ALT_PORTS.length - 1] + " are all in use)",
-			last
-		);
+		throw new IOException("no free port for the dashboard (" + PORT + ", then "
+				+ ALT_PORTS[0] + "-" + ALT_PORTS[ALT_PORTS.length - 1] + " are all in use)", last);
 	}
 
 	private void handle(Socket sock) {
 		try (Socket s = sock;
-			InputStream in = s.getInputStream();
-			OutputStream out = s.getOutputStream()) {
+			 InputStream in = s.getInputStream();
+			 OutputStream out = s.getOutputStream()) {
 			String requestLine = readLine(in);
 			if (requestLine == null) {
 				return;
@@ -380,10 +351,10 @@ public class AprilTagDashboardServer {
 			}
 			String status = code == 200 ? "OK" : code == 404 ? "Not Found" : "Error";
 			String headers = "HTTP/1.1 " + code + " " + status + "\r\n"
-				+ "Content-Type: " + contentType + "\r\n"
-				+ "Content-Length: " + bytes.length + "\r\n"
-				+ "Cache-Control: no-store\r\n"
-				+ "Connection: close\r\n\r\n";
+					+ "Content-Type: " + contentType + "\r\n"
+					+ "Content-Length: " + bytes.length + "\r\n"
+					+ "Cache-Control: no-store\r\n"
+					+ "Connection: close\r\n\r\n";
 			out.write(headers.getBytes(StandardCharsets.UTF_8));
 			out.write(bytes);
 			out.flush();
@@ -393,11 +364,10 @@ public class AprilTagDashboardServer {
 	}
 
 	/**
-	 * The webcam as MJPEG from the dashboard's own port, so the page works over
-	 * wifi or {@code adb
-	 * reverse}. A 503 means no frame yet and the page retries. Once frames flow the
-	 * connection stays open; if the camera stops for 5 s the stream is closed and
-	 * the page reconnects when it returns.
+	 * The webcam as MJPEG from the dashboard's own port, so the page works over wifi or {@code adb
+	 * reverse}. A 503 means no frame yet and the page retries. Once frames flow the connection
+	 * stays open; if the camera stops for 5 s the stream is closed and the page reconnects when it
+	 * returns.
 	 */
 	private void serveStream(OutputStream out) throws IOException {
 		lastStreamRequestMs = System.currentTimeMillis();
@@ -411,13 +381,11 @@ public class AprilTagDashboardServer {
 			return;
 		}
 		try {
-			out.write(
-				("HTTP/1.1 200 OK\r\n"
+			out.write(("HTTP/1.1 200 OK\r\n"
 					+ "Content-Type: multipart/x-mixed-replace; boundary=frame\r\n"
 					+ "Cache-Control: no-store, no-cache, must-revalidate\r\n"
 					+ "Pragma: no-cache\r\n"
-					+ "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)
-			);
+					+ "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
 			out.flush();
 			long sent = -1;
 			while (running) {
@@ -439,10 +407,8 @@ public class AprilTagDashboardServer {
 				if (jpeg == null) {
 					break;
 				}
-				out.write(
-					("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
-						+ jpeg.length + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII)
-				);
+				out.write(("--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
+						+ jpeg.length + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
 				out.write(jpeg);
 				out.write(new byte[]{'\r', '\n'});
 				out.flush();
@@ -457,13 +423,11 @@ public class AprilTagDashboardServer {
 
 	private static void writeText(OutputStream out, int code, String text) throws IOException {
 		byte[] body = text.getBytes(StandardCharsets.UTF_8);
-		out.write(
-			("HTTP/1.1 " + code + " Service Unavailable\r\n"
+		out.write(("HTTP/1.1 " + code + " Service Unavailable\r\n"
 				+ "Content-Type: text/plain; charset=utf-8\r\n"
 				+ "Content-Length: " + body.length + "\r\n"
 				+ "Cache-Control: no-store\r\n"
-				+ "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)
-		);
+				+ "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
 		out.write(body);
 		out.flush();
 	}
@@ -481,9 +445,7 @@ public class AprilTagDashboardServer {
 		pool.shutdownNow();
 	}
 
-	/**
-	 * Best-effort IPv4 of the robot's wifi interface, for the "open this URL" hint.
-	 */
+	/** Best-effort IPv4 of the robot's wifi interface, for the "open this URL" hint. */
 	public static String firstLanIp() {
 		try {
 			Enumeration<NetworkInterface> ifs = NetworkInterface.getNetworkInterfaces();
@@ -532,8 +494,7 @@ public class AprilTagDashboardServer {
 		return new String(b, 0, off, StandardCharsets.UTF_8);
 	}
 
-	private static final String HTML = join(
-		new String[]{
+	private static final String HTML = join(new String[]{
 			"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
 			"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
 			"<title>HiveTag Dashboard</title>",
@@ -545,10 +506,8 @@ public class AprilTagDashboardServer {
 			"var c=document.getElementById('honeycomb-canvas');",
 			"if(!c&&window.initHoneycomb)window.initHoneycomb();};})();</script>",
 			"<style>",
-			/*
-			 * Dark theme: a neutral surface with hairline borders and elevation shadows, so
-			 * cards read as panels. Dark is the default; the header button switches themes.
-			 */
+			/* Dark theme: a neutral surface with hairline borders and elevation shadows, so cards
+               read as panels. Dark is the default; the header button switches themes. */
 			":root[data-theme=dark]{--bg:#0e1014;--bg-image:linear-gradient(180deg,#16191f 0%,#121419 42%,#0d0f13 100%);",
 			"--surface:rgba(23,26,32,.82);--field:#1a1d24;--bg-soft:rgba(255,255,255,.05);--bg-soft2:rgba(255,255,255,.09);",
 			"--fg:#e7e9ee;--dim:#9aa2ae;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);",
@@ -591,8 +550,7 @@ public class AprilTagDashboardServer {
 			"font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}",
 			"input[type=range]{width:158px;accent-color:currentColor}",
 			"select,input[type=text]{background:var(--field);color:var(--fg);border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;font:inherit}",
-			// The popup a <select> opens is drawn by the OS and takes the option colours,
-			// so they are
+			// The popup a <select> opens is drawn by the OS and takes the option colours, so they are
 			// set explicitly. Otherwise the source names render white on white.
 			"select option{background:var(--field);color:var(--fg)}",
 			"input[type=checkbox]{accent-color:currentColor}",
@@ -656,10 +614,11 @@ public class AprilTagDashboardServer {
 			"<span class=\"chip\">fps <b id=\"fps\">-</b></span>",
 			"<span class=\"chip\">loop <b id=\"loop\">-</b></span>",
 			"<span class=\"chip\">cam <b id=\"cam\">-</b></span>",
+			"<span class=\"chip\">device <b id=\"camDev\">-</b></span>",
+			"<span class=\"chip\">res <b id=\"resDev\">-</b></span>",
 			"<button id=\"themeBtn\" onclick=\"toggleTheme()\">light mode</button>",
 			"</header><main><div>",
-			// Only shown after a loop error. The OpMode keeps running, so the message is
-			// surfaced here.
+			// Only shown after a loop error. The OpMode keeps running, so the message is surfaced here.
 			"<div class=\"card\" id=\"errCard\" hidden><h2>OpMode error</h2>",
 			"<div id=\"err\">-</div>",
 			"<div class=\"hint\">The OpMode is still running - this is what the last loop hit.</div></div>",
@@ -675,9 +634,10 @@ public class AprilTagDashboardServer {
 			"<div id=\"camStreamOff\" class=\"hint\">waiting for the camera stream...</div></div>",
 
 			"<div class=\"card\"><h2>Detections</h2><div class=\"tscroll\"><table class=\"dtable\"><thead><tr>",
-			"<th>target</th><th>type</th><th style=\"text-align:right\">distance</th>",
+			"<th>target</th><th style=\"text-align:right\">id</th><th>type</th><th style=\"text-align:right\">distance</th>",
 			"<th style=\"text-align:right\">decode</th>",
-			"</tr></thead><tbody id=\"dets\"></tbody></table></div></div>",
+			"</tr></thead><tbody id=\"dets\"></tbody></table></div>",
+			"<div class=\"hint\" id=\"detHint\" hidden></div></div>",
 
 			"</div><div>",
 
@@ -704,44 +664,66 @@ public class AprilTagDashboardServer {
 			"<input type=\"range\" id=\"limelightPollHz\" min=\"1\" max=\"120\" step=\"1\" value=\"100\"></div>",
 			"<div class=\"row\"><label>pipeline</label><select id=\"limelightPipeline\">",
 			"<option value=\"-1\">as set on camera</option>"
-				+ "<option value=\"0\">0</option><option value=\"1\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option></select></div>",
+					+ "<option value=\"0\">0</option><option value=\"1\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option></select></div>",
 			"<div class=\"row\"><label>active pipeline</label><span class=\"val\" id=\"llDev\">-</span></div>",
 			"<div class=\"row\"><button class=\"btn\" id=\"llPush\">push tag size &rarr; Limelight</button></div>",
 			"<div class=\"hint\" id=\"llSync\">nothing pushed yet</div>",
 			"<div class=\"row\"><a id=\"llUi\" target=\"_blank\" rel=\"noopener\">open Limelight UI :5801</a></div>",
 			"<div class=\"hint\">exposure, LED and the tag family live in the Limelight's own "
-				+ "pipeline - configure them there; this page keeps the robot-side rules.</div>",
+					+ "pipeline - configure them there; this page keeps the robot-side rules.</div>",
 			"</div>",
-			// Used by both sources: the webcam ranges with it, and the Limelight push sends
-			// it.
+			// Used by both sources: the webcam ranges with it, and the Limelight push sends it.
 			"<div class=\"row\"><label>tag size <span class=\"val\" id=\"tsVal\">5.00</span> in</label>",
 			"<input type=\"range\" id=\"tagSizeIn\" min=\"0.5\" max=\"24\" step=\"0.1\" value=\"5\"></div>",
 			"<div class=\"row\"><label>exact tag size (in)</label>"
-				+ "<input type=\"number\" id=\"tagSizeNum\" min=\"0.5\" max=\"24\" step=\"0.01\" value=\"5\" style=\"width:6em\"></div>",
+					+ "<input type=\"number\" id=\"tagSizeNum\" min=\"0.5\" max=\"24\" step=\"0.01\" value=\"5\" style=\"width:6em\"></div>",
+			// Both sources: webcam frames are rotated before detection, Limelight
+			// readings are corrected in the bridge. Outside #camOnly on purpose.
+			"<div class=\"row\"><label>flip upside down</label><input type=\"checkbox\" id=\"flipUpsideDown\"></div>",
+			"<div class=\"hint\">camera mounted upside down (180 deg): rotations are undone "
+					+ "before detection, so roll, bearing and the live view read upright.</div>",
 			"<div id=\"camOnly\">",
 			"<div class=\"row\"><label>resolution</label><select id=\"resolution\">",
-			"<option value=\"0\">640 x 480</option><option value=\"1\">1280 x 720</option></select></div>",
+			"<option value=\"0\">640 x 480</option><option value=\"1\">1280 x 720</option>",
+			"<option value=\"2\">800 x 600</option><option value=\"3\">1280 x 800</option></select></div>",
+			"<div class=\"row\"><label>stream format</label><select id=\"streamFormat\">",
+			"<option value=\"0\">AUTO (retry MJPEG/YUY2)</option><option value=\"1\">YUY2</option><option value=\"2\">MJPEG</option></select></div>",
+			"<div class=\"hint\">AUTO picks the format and size that will stream.</div>",
 			"<div class=\"row\"><label>camera name</label><input type=\"text\" id=\"cameraName\" size=\"12\"></div>",
 			"<div class=\"row\"><label>camera FOV <span class=\"val\" id=\"fovVal\">65</span> deg</label>",
 			"<input type=\"range\" id=\"fovDeg\" min=\"30\" max=\"140\" step=\"1\" value=\"65\"></div>",
 			"<div class=\"row\"><label>auto exposure</label><input type=\"checkbox\" id=\"aeOn\" checked></div>",
+			"<div class=\"hint\">Auto falls back to the modes the camera accepts.</div>",
 			"<div class=\"row\"><label>exposure <span class=\"val\" id=\"expVal\">auto</span></label>",
 			"<input type=\"range\" id=\"exposureMs\" min=\"1\" max=\"1000\" step=\"5\" value=\"50\"></div>",
 			"<div class=\"row\"><label>manual gain</label><input type=\"checkbox\" id=\"gainOn\"></div>",
 			"<div class=\"row\"><label>gain <span class=\"val\" id=\"gainVal\">-</span></label>",
 			"<input type=\"range\" id=\"gain\" min=\"0\" max=\"255\" step=\"1\" value=\"20\"></div>",
+			"<div class=\"row\"><label>autofocus</label><select id=\"focusMode\">",
+			"<option value=\"CONTINUOUS\">continuous (video)</option><option value=\"AUTO\">auto (one-shot)</option>",
+			"<option value=\"FIXED\">manual (fixed)</option><option value=\"INFINITY\">infinity</option>",
+			"<option value=\"MACRO\">macro</option><option value=\"UNCHANGED\">leave camera alone</option></select></div>",
+			"<div class=\"row\"><label>manual focus <span class=\"val\" id=\"focusVal\">-</span></label>",
+			"<input type=\"range\" id=\"focusLength\" min=\"0\" max=\"10\" step=\"0.1\" value=\"1\"></div>",
+			"<div class=\"hint\">Continuous falls back to Auto; fixed-focus lenses report NOT supported.</div>",
+			"<div class=\"hint\" id=\"camCtlStatus\">camera controls: waiting for the camera to stream...</div>",
 			"<div class=\"row\"><label>DS live view</label><input type=\"checkbox\" id=\"liveView\" checked></div>",
 			"</div>", // #camOnly
 			"</details>",
 
 			"<details open id=\"detOnly\"><summary>detector</summary>",
+			"<div class=\"row\"><label>tag family</label><select id=\"tagFamily\">",
+			"<option>TAG_36h11</option><option>TAG_25h9</option><option>TAG_16h5</option>",
+			"<option>TAG_standard41h12</option></select></div>",
+			"<div class=\"hint\">36h11 is the FTC field family. Tags printed elsewhere are"
+					+ " usually 25h9 or 16h5 - the detector never fires on the wrong family,"
+					+ " so the count stays 0 and the video shows no box.</div>",
 			"<div class=\"row\"><label>decimation <span class=\"val\" id=\"decVal\">1.0</span></label>",
 			"<input type=\"range\" id=\"decimation\" min=\"1\" max=\"4\" step=\"0.5\" value=\"1\"></div>",
 			"<div class=\"row\"><label>pose solver</label><select id=\"poseSolver\">",
 			"<option selected>OPENCV_ITERATIVE</option><option>OPENCV_IPPE_SQUARE</option><option>OPENCV_IPPE</option>",
 			"<option>OPENCV_SOLVEPNP_EPNP</option><option>OPENCV_SQPNP</option><option>APRILTAG_BUILTIN</option></select></div>",
-			"</details>", // #detOnly: the whole box hides in Limelight mode - its settings are not ll
-							// settings
+			"</details>", // #detOnly: the whole box hides in Limelight mode - its settings are not ll settings
 
 			"<details open><summary>targeting</summary>",
 			"<div class=\"row\"><label>alliance</label><div class=\"seg\" id=\"alliance\">",
@@ -753,11 +735,10 @@ public class AprilTagDashboardServer {
 			"<input type=\"range\" id=\"minClusterPercent\" min=\"0\" max=\"100\" step=\"5\" value=\"0\"></div>",
 			"<div class=\"row\"><label>min decision margin <span class=\"val\" id=\"marVal\">0</span></label>",
 			"<input type=\"range\" id=\"minDecisionMargin\" min=\"0\" max=\"200\" step=\"5\" value=\"0\"></div>",
-			"<div class=\"row\"><label>show unscorable</label><input type=\"checkbox\" id=\"showUnscorable\" checked></div>",
 			"<div class=\"row\"><label>tag names</label>",
 			"<input type=\"text\" id=\"tagNames\" size=\"14\" placeholder=\"{&quot;1&quot;:&quot;R_HIVE&quot;}\"></div>",
 			"<div class=\"hint\">id -&gt; name, used in Limelight mode (webcam names come from the "
-				+ "SDK tag library). This is what the alliance rule reads.</div>",
+					+ "SDK tag library). This is what the alliance rule reads.</div>",
 			"</details></div>",
 
 			"<div class=\"card\"><details><summary>maintenance</summary>",
@@ -771,8 +752,7 @@ public class AprilTagDashboardServer {
 			"const post=p=>fetch('/api/config',{method:'POST',body:JSON.stringify(p)}).catch(()=>{});",
 			"const fmt=(v,d=1)=>v==null?'-':Number(v).toFixed(d);",
 			"const esc=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));",
-			// The video comes from the same server as this page, at /stream.mjpg. Only set
-			// src when
+			// The video comes from the same server as this page, at /stream.mjpg. Only set src when
 			// the URL changes, or the MJPEG connection would restart on every poll.
 			"let streamUrl=null,streamRetry=null;",
 			"function setStream(url){const img=$('camStream'),off=$('camStreamOff');",
@@ -797,8 +777,7 @@ public class AprilTagDashboardServer {
 			"wireRange('hiveBaselinePitchDeg','hiveBaselinePitchDeg','hbVal',1);",
 			"wireRange('hiveTippedThresholdDeg','hiveTippedThresholdDeg','htVal',1);",
 			"wireRange('tagSizeIn','tagSizeIn','tsVal',2);",
-			// Typed size, for tags the 0.1 in slider step cannot hit (e.g. 3.15 in = 80
-			// mm).
+			// Typed size, for tags the 0.1 in slider step cannot hit (e.g. 3.15 in = 80 mm).
 			"$('tagSizeNum').addEventListener('change',()=>{const v=parseFloat($('tagSizeNum').value);",
 			" if(!(v>=0.5&&v<=24))return;$('tsVal').textContent=fmt(v,2);post({tagSizeIn:v});});",
 			"wireRange('fovDeg','fovDeg','fovVal',0);",
@@ -809,11 +788,12 @@ public class AprilTagDashboardServer {
 			"$('gain').addEventListener('change',()=>{if(!$('gainOn').checked)return;post({gain:parseInt($('gain').value)});});",
 			"$('gainOn').addEventListener('change',()=>{post({gain:$('gainOn').checked?parseInt($('gain').value):-1});});",
 			"$('resolution').addEventListener('change',()=>post({resolution:parseInt($('resolution').value)}));",
+			"$('streamFormat').addEventListener('change',()=>post({streamFormat:parseInt($('streamFormat').value)}));",
+			"$('focusMode').addEventListener('change',()=>post({focusMode:$('focusMode').value}));",
+			"$('focusLength').addEventListener('change',()=>{const v=parseFloat($('focusLength').value);$('focusVal').textContent=fmt(v,1);post({focusLength:v,focusMode:'FIXED'});});",
 			"$('cameraName').addEventListener('change',()=>post({cameraName:$('cameraName').value}));",
-			// The Limelight's own address (172.29.x.x) only exists on the robot's USB link,
-			// so a laptop
-			// cannot open it. Link to the robot this page came from, on port 5801, unless a
-			// host was
+			// The Limelight's own address (172.29.x.x) only exists on the robot's USB link, so a laptop
+			// cannot open it. Link to the robot this page came from, on port 5801, unless a host was
 			// typed.
 			"function llHref(ip){const h=(window.__llHost||'').trim();",
 			" if(h)return 'http://'+h+':5801/';",
@@ -833,34 +813,38 @@ public class AprilTagDashboardServer {
 			" $('llSync').textContent='sending...';post({pushTagSize:true});});",
 			"$('tagNames').addEventListener('change',()=>post({tagNames:$('tagNames').value}));",
 			"$('liveView').addEventListener('change',()=>post({liveView:$('liveView').checked}));",
-			"$('showUnscorable').addEventListener('change',()=>post({showUnscorable:$('showUnscorable').checked}));",
+			"$('flipUpsideDown').addEventListener('change',()=>post({flipUpsideDown:$('flipUpsideDown').checked}));",
 			"$('poseSolver').addEventListener('change',()=>post({poseSolver:$('poseSolver').value}));",
+			"$('tagFamily').addEventListener('change',()=>post({tagFamily:$('tagFamily').value}));",
 			"document.querySelectorAll('#alliance button').forEach(b=>b.addEventListener('click',()=>post({alliance:b.dataset.v})));",
-			"$('resetBtn').addEventListener('click',()=>post({cameraName:'Webcam 1',resolution:0,decimation:1,exposureUs:-1,",
-			" gain:-1,tagSizeIn:5,fovDeg:65,alliance:'RED',maxRollDeg:90,minClusterPercent:0,minDecisionMargin:0,poseSolver:'OPENCV_ITERATIVE',",
-			" showUnscorable:true,liveView:false,cameraMode:'WEBCAM',limelightName:'limelight',",
+			"$('resetBtn').addEventListener('click',()=>post({cameraName:'Webcam 1',resolution:1,streamFormat:0,decimation:1,exposureUs:-1,",
+			" gain:-1,focusMode:'CONTINUOUS',focusLength:-1,tagSizeIn:5,fovDeg:65,alliance:'ANY',maxRollDeg:90,minClusterPercent:0,minDecisionMargin:0,poseSolver:'OPENCV_ITERATIVE',tagFamily:'TAG_36h11',",
+			" flipUpsideDown:false,liveView:false,cameraMode:'WEBCAM',limelightName:'limelight',",
 			" limelightHost:'',limelightPipeline:-1,limelightPollHz:100,tagNames:'{}'}));",
 			"$('copyBtn').addEventListener('click',()=>{navigator.clipboard&&navigator.clipboard.writeText($('raw').value);});",
 			"function setUnfocused(el,fn){if(el&&document.activeElement!==el)fn(el);}",
 			"function sync(cfg){if(!cfg)return;",
 			" setUnfocused($('resolution'),e=>e.value=cfg.resolution);",
+			" setUnfocused($('streamFormat'),e=>e.value=cfg.streamFormat==null?0:cfg.streamFormat);",
+			" setUnfocused($('focusMode'),e=>e.value=cfg.focusMode||'CONTINUOUS');",
+			" setUnfocused($('focusLength'),e=>{if(cfg.focusLength>=0)e.value=cfg.focusLength;$('focusVal').textContent=cfg.focusMode==='FIXED'&&cfg.focusLength>=0?fmt(cfg.focusLength,1):'-';});",
 			" setUnfocused($('cameraName'),e=>{if(e.value!==cfg.cameraName)e.value=cfg.cameraName;});",
 			" setUnfocused($('decimation'),e=>{e.value=cfg.decimation;$('decVal').textContent=fmt(cfg.decimation,1);});",
 			" setUnfocused($('maxRollDeg'),e=>{e.value=cfg.maxRollDeg;$('rollVal').textContent=fmt(cfg.maxRollDeg,0);});",
 			" setUnfocused($('minClusterPercent'),e=>{e.value=cfg.minClusterPercent;$('cluVal').textContent=cfg.minClusterPercent;});",
 			" setUnfocused($('minDecisionMargin'),e=>{e.value=cfg.minDecisionMargin;$('marVal').textContent=cfg.minDecisionMargin;});",
 			" setUnfocused($('poseSolver'),e=>e.value=cfg.poseSolver);",
+			" setUnfocused($('tagFamily'),e=>e.value=cfg.tagFamily||'TAG_36h11');",
 			" setUnfocused($('aeOn'),e=>{e.checked=cfg.exposureUs<0;$('expVal').textContent=e.checked?'auto':fmt(cfg.exposureUs/1000,0)+' ms';});",
 			" setUnfocused($('exposureMs'),e=>{if(cfg.exposureUs>=0)e.value=cfg.exposureUs/1000;});",
 			" setUnfocused($('gainOn'),e=>{e.checked=cfg.gain>=0;$('gainVal').textContent=e.checked?cfg.gain:'auto';});",
 			" setUnfocused($('gain'),e=>{if(cfg.gain>=0)e.value=cfg.gain;});",
 			" setUnfocused($('tagSizeIn'),e=>{e.value=cfg.tagSizeIn;$('tsVal').textContent=fmt(cfg.tagSizeIn,2);});",
 			" setUnfocused($('tagSizeNum'),e=>{const v=String(Number(cfg.tagSizeIn));if(e.value!==v)e.value=v;});",
-			" setUnfocused($('fovDeg'),e=>{e.value=cfg.fovDeg;$('fovVal').textContent=fmt(cfg.fovDeg,0);});",
-			" setUnfocused($('liveView'),e=>e.checked=cfg.liveView);",
+			" setUnfocused($('fovDeg'),e=>{e.value=cfg.fovDeg;$('fovVal').textContent=fmt(cfg.fovDeg,0);});",             " setUnfocused($('liveView'),e=>e.checked=cfg.liveView);",
 			" setUnfocused($('hiveBaselinePitchDeg'),e=>{e.value=cfg.hiveBaselinePitchDeg;$('hbVal').textContent=fmt(cfg.hiveBaselinePitchDeg,1);});",
 			" setUnfocused($('hiveTippedThresholdDeg'),e=>{e.value=cfg.hiveTippedThresholdDeg;$('htVal').textContent=fmt(cfg.hiveTippedThresholdDeg,1);});",
-			" setUnfocused($('showUnscorable'),e=>e.checked=cfg.showUnscorable);",
+			" setUnfocused($('flipUpsideDown'),e=>e.checked=!!cfg.flipUpsideDown);",
 			" setUnfocused($('cameraMode'),e=>{e.value=cfg.cameraMode||'WEBCAM';applyMode(e.value);});",
 			" setUnfocused($('limelightName'),e=>{const v=cfg.limelightName||'limelight';if(e.value!==v)e.value=v;});",
 			" setUnfocused($('limelightHost'),e=>{const v=cfg.limelightHost||'';if(e.value!==v)e.value=v;});",
@@ -870,11 +854,13 @@ public class AprilTagDashboardServer {
 			" setUnfocused($('tagNames'),e=>{const t=cfg.tagNames||{};const v=typeof t==='string'?t:JSON.stringify(t);if(e.value!==v)e.value=v;});",
 			" document.querySelectorAll('#alliance button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg.alliance));}",
 			"function detRow(d){",
-			" const kind=d.kind||'single';",
-			" const title=d.name!=null?esc(d.name):(d.id!=null?'ID '+d.id:'unknown');",
+			" const kind=d.kind===true?'cluster':(d.kind||'single');",
+			" const idLabel=(d.ids&&d.ids.length)?d.ids.join(', '):(d.id!=null&&d.id>=0?String(d.id):'-');",
+			" const title=d.name!=null?esc(d.name):(idLabel!=='-'?'ID '+idLabel:'unknown');",
 			" const dec=kind==='cluster'?fmt(d.percent,0)+'% visible':'margin '+fmt(d.margin,0);",
 			" return '<tr class=\"'+(d.scorable?'scr':'unsc')+'\">'",
 			"  +'<td><b>'+title+'</b></td>'",
+			"  +'<td class=\"num\"><b>'+idLabel+'</b></td>'",
 			"  +'<td><span class=\"badge '+kind+'\">'+kind+'</span>'",
 			"  +(d.scorable?' <span class=\"badge scr\">scorable</span>':'')+'</td>'",
 			"  +'<td class=\"num\"><b>'+(d.hasPose===false?'no pose':fmt(d.range))+'</b>'+(d.hasPose===false?'':' in')+'</td>'",
@@ -882,38 +868,52 @@ public class AprilTagDashboardServer {
 			"let lastPitch=null;",
 			"async function poll(){",
 			" let s;try{s=await (await fetch('/api/state')).json();}catch(e){$('cam').textContent='disconnected';return;}",
-			" $('cam').textContent=s.camState||'-';$('fps').textContent=fmt(s.fps,1);",
+			" $('cam').textContent=s.camState||'-';$('camDev').textContent=s.cameraUsed||'-';$('fps').textContent=fmt(s.fps,1);",
 			" window.__llHost=(s.config&&s.config.limelightHost)||'';window.__llIp=s.llIp||null;$('llUi').href=llHref(window.__llIp);",
 			" if(s.llPipe)$('llDev').textContent=s.llPipe;",
 			" if(s.llSync&&s.llSync!==window.__llSync){window.__llSync=s.llSync;$('llSync').textContent=s.llSync;}",
 			" $('loop').textContent=fmt(s.loopMs,1)+' ms';$('count').textContent=(s.detections||[]).length;",
+			// Stuck at 0 while the webcam streams is the wrong-family signature: say so
+			// where the count is, instead of leaving "No AprilTags in view" unexplained.
+			" const detN=(s.detections||[]).length,streaming=String(s.camState||'').indexOf('STREAMING')===0;",
+			" if(detN===0&&streaming){$('detHint').hidden=false;",
+			"  $('detHint').textContent='0 tags decoded while the camera streams - tags printed"
+			+ " outside the FTC field set are usually a different family (25h9 / 16h5), and the"
+			+ " detector never fires on the wrong family. Pick it under detector -> tag family."
+			+ " If the family is right, check focus and distance.';}",
+			" else $('detHint').hidden=true;",
 			" setStream(s.streamUrl||'');",
 			" if(s.error){$('err').textContent=s.error;$('errCard').hidden=false;}else{$('errCard').hidden=true;}",
-			" ", " sync(s.config);",
+			" ",             " sync(s.config);",
+			" if(s.camCtlStatus)$('camCtlStatus').textContent=s.camCtlStatus;",
+			" $('resDev').textContent=(s.resUsed||'-')+' '+(s.fmtUsed||'');",
+			" {const ex=$('exposureMs');if(ex&&document.activeElement!==ex&&s.expMinUs>0&&s.expMaxUs>s.expMinUs){ex.min=Math.max(1,Math.round(s.expMinUs/1000));ex.max=Math.round(s.expMaxUs/1000);}}",
+			" {const g=$('gain');if(g&&document.activeElement!==g&&s.gainMax>s.gainMin){g.min=s.gainMin;g.max=s.gainMax;}}",
+			" {const f=$('focusLength');if(f&&document.activeElement!==f&&isFinite(s.focusMin)&&isFinite(s.focusMax)&&s.focusMax>s.focusMin){f.min=s.focusMin;f.max=s.focusMax;f.step=(s.focusMax-s.focusMin)/100;}}",
 			" const hv=s.hive||{};",
 			" lastPitch=(hv.pitch==null?null:hv.pitch);",
 			" $('hiveState').textContent=hv.isTipped?'TIPPED':'UPRIGHT';",
 			" $('hiveState').className='hiveState '+(hv.isTipped?'down':'up');",
 			" $('hiveCard').classList.toggle('tipped',!!hv.isTipped);",
 			" $('hiveSub').textContent='pitch '+(hv.pitch==null?'-':fmt(hv.pitch))+' deg  baseline '+fmt(hv.baselinePitchDeg)+' threshold '+fmt(hv.thresholdDeg);",
-			" if(s.target){$('tName').textContent=s.target.name||('ID '+s.target.id);",
+			" if(s.target){const tKind=s.target.kind===true?'cluster':(s.target.kind||'single');",
+			"  const tIds=(s.target.ids&&s.target.ids.length)?s.target.ids.join(', '):(s.target.id!=null&&s.target.id>=0?String(s.target.id):null);",
+			"  $('tName').textContent=(s.target.name||(tIds?'ID '+tIds:'unknown'))+(tIds&&s.target.name?'  ·  ID '+tIds:'');",
 			"  $('tDist').textContent=fmt(s.target.range)+' in';",
-			"  $('tSub').textContent=(s.target.kind||'single')+'  ·  '",
+			"  $('tSub').textContent=tKind+'  ·  '",
 			"   +(s.target.scorable?'scorable':'not scorable')+'  ·  '",
-			"   +((s.target.kind||'single')==='cluster'?fmt(s.target.percent,0)+'% visible':'margin '+fmt(s.target.margin,0));",
+			"   +(tKind==='cluster'?fmt(s.target.percent,0)+'% visible':'margin '+fmt(s.target.margin,0))+(tIds?'  ·  ID '+tIds:'');",
 			"  $('targetCard').classList.add('has');}else{$('tName').textContent='none scorable';",
 			"  $('tDist').textContent='';$('tSub').textContent=s.targetWhy||'-';$('targetCard').classList.remove('has');}",
-			" const ds=(s.detections||[]).filter(d=>s.config&&s.config.showUnscorable||d.scorable);",
+			// Every detection is listed, scorable or not; the badge marks the pass.
+			" const ds=s.detections||[];",
 			" $('dets').innerHTML=ds.length?ds.map(detRow).join('')",
-			"  :'<tr><td colspan=\"4\" style=\"text-align:center;color:var(--dim);padding:24px\">No AprilTags in view</td></tr>';",
+			"  :'<tr><td colspan=\"5\" style=\"text-align:center;color:var(--dim);padding:24px\">No AprilTags in view</td></tr>';",
 			" $('raw').value=JSON.stringify(s);}",
 			"$('themeBtn').textContent=document.documentElement.getAttribute('data-theme')==='dark'?'light mode':'dark mode';",
-			// Dark theme background: a honeycomb lattice that fades with distance from a
-			// light at the
-			// top, with a slow sheen, a few pulsing cells, drifting dust and a highlight
-			// under the
-			// cursor. The lattice is drawn once to an offscreen canvas, so each frame is
-			// one blit plus
+			// Dark theme background: a honeycomb lattice that fades with distance from a light at the
+			// top, with a slow sheen, a few pulsing cells, drifting dust and a highlight under the
+			// cursor. The lattice is drawn once to an offscreen canvas, so each frame is one blit plus
 			// a few gradients.
 			"function initHoneycomb(){",
 			" if(document.getElementById('honeycomb-canvas'))return;",
@@ -923,8 +923,7 @@ public class AprilTagDashboardServer {
 			" var W=0,H=0,mx=-9999,my=-9999,hasMouse=false,dust=[],lit=[],built=false;",
 			" var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;",
 			" function isDark(){return document.documentElement.getAttribute('data-theme')==='dark';}",
-			// Rounded corners and a hairline gap between cells, so shared edges are not
-			// stroked twice
+			// Rounded corners and a hairline gap between cells, so shared edges are not stroked twice
 			// (which made the lattice look blurry).
 			" function hexPath(g,x,y,r,cr){var p=[],i,a;for(i=0;i<6;i++){a=Math.PI/3*i-Math.PI/6;",
 			"  p.push([x+r*Math.cos(a),y+r*Math.sin(a)]);}",
@@ -939,8 +938,7 @@ public class AprilTagDashboardServer {
 			"  wash.addColorStop(0,'rgba(255,255,255,0.040)');wash.addColorStop(0.42,'rgba(255,255,255,0.010)');wash.addColorStop(1,'rgba(255,255,255,0)');",
 			"  b.fillStyle=wash;b.fillRect(0,0,w,h);",
 			"  var cols=Math.ceil(w/HW)+3,rows=Math.ceil(h/VD)+3;",
-			// One gradient for every edge, so the lattice has a single light source instead
-			// of each
+			// One gradient for every edge, so the lattice has a single light source instead of each
 			// cell carrying its own alpha and banding against its neighbours.
 			"  var edge=b.createLinearGradient(0,0,w*0.25,h);",
 			"  edge.addColorStop(0,'rgba(255,255,255,0.095)');edge.addColorStop(0.5,'rgba(255,255,255,0.048)');",
@@ -994,12 +992,10 @@ public class AprilTagDashboardServer {
 			"  rt=setTimeout(function(){rt=null;build();},160);});",
 			" build();requestAnimationFrame(frame);}",
 			"initHoneycomb();",
-			// 10 Hz. The page only reads the loop's state, so it should not be the
-			// bottleneck.
+			// 10 Hz. The page only reads the loop's state, so it should not be the bottleneck.
 			"setInterval(poll,100);poll();",
 			"</script></body></html>"
-		}
-	);
+	});
 
 	private static String join(String[] lines) {
 		StringBuilder sb = new StringBuilder(16 * 1024);
