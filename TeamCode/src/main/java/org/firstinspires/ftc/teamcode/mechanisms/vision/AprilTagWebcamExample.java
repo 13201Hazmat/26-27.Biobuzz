@@ -2,10 +2,11 @@ package org.firstinspires.ftc.teamcode.mechanisms.vision;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 
-@Autonomous(name = "This better work")
+@TeleOp(name = "This better work")
 public class AprilTagWebcamExample extends OpMode {
 
     Arducam aprilTagWebcam = new Arducam();
