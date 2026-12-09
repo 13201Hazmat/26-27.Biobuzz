@@ -9,10 +9,9 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 @TeleOp(name = "This better work")
 public class AprilTagWebcamExample extends OpMode {
 
-    Arducam aprilTagWebcam = new Arducam();
+    Arducam aprilTagWebcam = new Arducam(hardwareMap);
     @Override
     public void init() {
-        aprilTagWebcam.init(hardwareMap);
     }
 
     @Override
