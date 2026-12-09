@@ -12,14 +12,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
-import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
@@ -37,7 +39,6 @@ import dev.nextftc.robot.opmode.NextUtility;
 public class HazmatRobot implements NextRobot {
 
 	private Follower follower;
-	private final Drivetrain drivetrain;
 	private Intake intake;
 	private final Transfer transfer;
 	private Turret turret;
@@ -70,15 +71,10 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public HazmatRobot() {
-		drivetrain = new Drivetrain();
 		intake = new Intake();
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
-	}
-
-	public Drivetrain getDrivetrain() {
-		return drivetrain;
 	}
 
 	public Intake getIntake() {
@@ -123,7 +119,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, drivetrain, launcher, turret);
+		return Set.of(intake, transfer, launcher, turret);
 	}
 
 	public void toggleManualTransfer() {
@@ -199,7 +195,6 @@ public class HazmatRobot implements NextRobot {
 
 	public void debugAll() {
 		transfer.debug();
-		drivetrain.debug();
 		intake.debug();
 		launcher.debug();
 		turret.debug();
@@ -244,6 +239,25 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
+	public void startFieldCentricDrive(Gamepad gamepad) {
+		DrivePowers powers = ManualDrive.fieldCentric(
+			-gamepad.left_stick_y,
+			gamepad.left_stick_x,
+			gamepad.right_stick_x,
+			follower.pose().heading()
+		);
+		ManualDrive.driveOrHold(getFollower(), powers);
+	}
+
+	public void startRobotCentricDrive(Gamepad gamepad) {
+		ManualDrive.driveOrHold(
+			getFollower(),
+			-gamepad.left_stick_y,
+			-gamepad.left_stick_x,
+			-gamepad.right_stick_x
+		);
+	}
+
 	@Override
 	public void periodic() {
 		setTargetPose(getAlliance(), getPose());
@@ -260,6 +274,6 @@ public class HazmatRobot implements NextRobot {
 			debugAll();
 		}
 
-		follower.update();
+		getFollower().update();
 	}
 }
