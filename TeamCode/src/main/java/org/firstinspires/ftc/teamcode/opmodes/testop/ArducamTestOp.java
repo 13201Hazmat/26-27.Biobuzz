@@ -45,6 +45,7 @@ public class ArducamTestOp extends NextOpMode {
 
 	@Override
 	public void periodic() {
+		robot.startRobotCentricDrive(gamepad1);
 		robot.getArducam().update();
 	}
 

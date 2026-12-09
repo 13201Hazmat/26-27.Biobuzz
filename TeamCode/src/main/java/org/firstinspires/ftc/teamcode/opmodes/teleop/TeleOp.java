@@ -72,6 +72,6 @@ public abstract class TeleOp extends NextOpMode {
 
 	@Override
 	public void periodic() {
-
+		robot.startRobotCentricDrive(gamepad1);
 	}
 }

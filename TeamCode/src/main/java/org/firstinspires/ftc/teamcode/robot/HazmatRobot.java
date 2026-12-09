@@ -13,11 +13,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
@@ -249,6 +252,25 @@ public class HazmatRobot implements NextRobot {
 			intake.off();
 			transfer.off();
 		}
+	}
+
+	public void startFieldCentricDrive(Gamepad gamepad) {
+		DrivePowers powers = ManualDrive.fieldCentric(
+				-gamepad.left_stick_y,
+				gamepad.left_stick_x,
+				gamepad.right_stick_x,
+				follower.pose().heading()
+		);
+		ManualDrive.driveOrHold(getFollower(), powers);
+	}
+
+	public void startRobotCentricDrive(Gamepad gamepad) {
+		ManualDrive.driveOrHold(
+				getFollower(),
+				-gamepad.left_stick_y,
+				gamepad.left_stick_x,
+				-gamepad.right_stick_x
+		);
 	}
 
 	@Override
