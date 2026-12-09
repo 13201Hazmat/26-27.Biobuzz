@@ -28,8 +28,6 @@ public class ArducamTestOp extends NextOpMode {
 	public void start() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
-		robot.getDrivetrain().startDrive(gamepad1);
-
 		gp1.x().onTrue(
 			instant(() -> {
 				Pose visionPose = robot.getArducam().getPedroPose();

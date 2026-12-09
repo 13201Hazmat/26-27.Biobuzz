@@ -27,8 +27,6 @@ public class DrivetrainTest extends NextOpMode {
 	public void start() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
-		robot.getDrivetrain().startDrive(gamepad1);
-
 		gp1.leftTrigger().isOver(0.2).onTrue(instant(() -> robot.setDebugEnabled(true))).onFalse(
 			instant(() -> robot.setDebugEnabled(false))
 		);

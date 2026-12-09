@@ -6,7 +6,7 @@ import dev.nextftc.hardware.lynx.NextLynxModule;
 public class Config {
 
 	// Have to use strings because we are using pedro
-	public static String fl = "frontLeft";
+	public static String fL = "frontLeft";
 	public static String fR = "frontRight";
 	public static String bL = "backLeft";
 	public static String bR = "backRight";

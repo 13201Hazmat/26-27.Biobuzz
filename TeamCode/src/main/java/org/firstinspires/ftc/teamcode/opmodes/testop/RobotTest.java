@@ -29,8 +29,6 @@ public class RobotTest extends NextOpMode {
 	public void start() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
-		robot.getDrivetrain().startDrive(gamepad1);
-
 		// Intake and Transfer Controls
 		gp1.rightBumper().onTrue(instant(() -> robot.getIntake().cycle()));
 		gp1.leftBumper().onTrue(instant(() -> robot.getTransfer().cycle()));

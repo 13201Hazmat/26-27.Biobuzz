@@ -31,8 +31,6 @@ public class Regression extends NextOpMode {
 	@Override
 	public void start() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
-		robot.getDrivetrain().startDrive(gamepad1);
-
 		gp1.triangle().onTrue(instant(() -> robot.getLauncher().incrementRPM()));
 		gp1.cross().onTrue(instant(() -> robot.getLauncher().decrementRPM()));
 		gp1.circle().onTrue(instant(() -> robot.getLauncher().setTargetVelocity(0)));
