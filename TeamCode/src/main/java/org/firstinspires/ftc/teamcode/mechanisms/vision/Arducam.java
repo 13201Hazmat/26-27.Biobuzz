@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.data.Config;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -19,6 +20,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.nextftc.hardware.RobotController;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.telemetry.Telemetry;
 
@@ -28,14 +30,15 @@ public class Arducam implements Mechanism {
 
 	private List<AprilTagDetection> detectedTags = new ArrayList<>();
 
-	private Position cameraPose = new Position(DistanceUnit.CM, 5, 5, 5, 5);
-	private YawPitchRollAngles angles = new YawPitchRollAngles(AngleUnit.DEGREES, 0, 60, 0, 0);
+	private Position cameraPose = new Position(DistanceUnit.CM, 0, 19.89105, 4.45, 0);
+	private YawPitchRollAngles angles = new YawPitchRollAngles(AngleUnit.DEGREES, 0, 40, 0, 0);
 
 	public Arducam() {
-
+		init(RobotController.hardwareMap());
 	}
 
 	public void init(HardwareMap hwMap) {
+		if (visionPortal != null) return;
 
 		aprilTagProcessor = new AprilTagProcessor.Builder()
 				.setDrawTagID(true)
@@ -44,22 +47,23 @@ public class Arducam implements Mechanism {
 				.setCameraPose(cameraPose, angles)
 				.setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
 				.setDrawCubeProjection(true)
-				.setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES).build();
+				.setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+				.build();
 
 		VisionPortal.Builder builder = new VisionPortal.Builder();
 
-		builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"));
-		builder.setCameraResolution(new Size(1280, 800));
+		builder.setCamera(hwMap.get(WebcamName.class, Config.arducamName));
+		builder.setCameraResolution(new Size(640, 480));
 		builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
 		builder.addProcessor(aprilTagProcessor);
-		builder.addProcessor(new FlipProcessor());
 
 		visionPortal = builder.build();
 	}
 
 	public void update() {
-		if(aprilTagProcessor != null) {
-			detectedTags = aprilTagProcessor.getDetections();
+		if (aprilTagProcessor != null) {
+			List<AprilTagDetection> fresh = aprilTagProcessor.getDetections();
+			this.detectedTags = fresh == null ? new ArrayList<>() : new ArrayList<>(fresh);
 		}
 	}
 
@@ -80,13 +84,12 @@ public class Arducam implements Mechanism {
 				continue;
 			}
 			Position pos = detection.robotPose.getPosition();
-			YawPitchRollAngles orientation =
-					detection.robotPose.getOrientation();
+			YawPitchRollAngles orientation = detection.robotPose.getOrientation();
 			if (pos == null || orientation == null) {
 				continue;
 			}
 			return new Pose2D(
-					DistanceUnit.CM,
+					DistanceUnit.INCH,
 					pos.x,
 					pos.y,
 					AngleUnit.DEGREES,
@@ -116,21 +119,30 @@ public class Arducam implements Mechanism {
 	}
 
 	public void debug(AprilTagDetection detection) {
-		if(detection == null) {return;}
-		AprilTagSingleDetection det = ((AprilTagSingleDetection) detection);
-		if (det.ftcPose != null) {
-			Telemetry.log("", String.format("\n==== (ID %d) %s", det.id, det.metadata.name));
-			Telemetry.log("", String.format("XYZ %6.1f %6.1f %6.1f  (inch)", det.ftcPose.x, det.ftcPose.y, det.ftcPose.z));
-			Telemetry.log("", String.format("PRY %6.1f %6.1f %6.1f  (deg)", det.ftcPose.pitch, det.ftcPose.roll, det.ftcPose.yaw));
-			Telemetry.log("", String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", det.ftcPose.range, det.ftcPose.bearing, det.ftcPose.elevation));
-		} else {
-			Telemetry.log("", String.format("\n==== (ID %d) Unknown", det.id));
-			Telemetry.log("", String.format("Center %6.0f %6.0f   (pixels)", det.center.x, det.center.y));
+		if (detection == null) return;
+		if (detection instanceof AprilTagSingleDetection) {
+			AprilTagSingleDetection det = (AprilTagSingleDetection) detection;
+			if (det.ftcPose != null) {
+				Telemetry.log("", String.format("\n==== (ID %d) %s", det.id, det.metadata != null ? det.metadata.name : "Tag"));
+				Telemetry.log("", String.format("XYZ %6.1f %6.1f %6.1f  (inch)", det.ftcPose.x, det.ftcPose.y, det.ftcPose.z));
+				Telemetry.log("", String.format("PRY %6.1f %6.1f %6.1f  (deg)", det.ftcPose.pitch, det.ftcPose.roll, det.ftcPose.yaw));
+				Telemetry.log("", String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", det.ftcPose.range, det.ftcPose.bearing, det.ftcPose.elevation));
+			} else {
+				Telemetry.log("", String.format("\n==== (ID %d) Unknown", det.id));
+				Telemetry.log("", String.format("Center %6.0f %6.0f   (pixels)", det.center.x, det.center.y));
+			}
 		}
 	}
+
 	public void stop() {
-		if(visionPortal != null) {
+		if (visionPortal != null) {
 			visionPortal.close();
+			visionPortal = null;
 		}
+	}
+
+	@Override
+	public void periodic() {
+		update();
 	}
 }
