@@ -33,7 +33,7 @@ public abstract class TeleOp extends NextOpMode {
 
 	@Override
 	public void start() {
-		robot.init(hardwareMap).schedule();
+		robot.init().schedule();
 		gp1();
 		gp2();
 	}

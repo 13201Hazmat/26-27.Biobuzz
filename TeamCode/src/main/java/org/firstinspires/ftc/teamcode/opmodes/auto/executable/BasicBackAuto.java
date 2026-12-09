@@ -43,7 +43,7 @@ public class BasicBackAuto extends NextOpMode {
 
 	@Override
 	public void disabledPeriodic() {
-		robot.init(hardwareMap).schedule();
+		robot.init().schedule();
 	}
 
 	@Override

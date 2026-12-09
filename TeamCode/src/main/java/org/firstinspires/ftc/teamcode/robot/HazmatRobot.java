@@ -79,7 +79,7 @@ public class HazmatRobot implements NextRobot {
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
-		arducam = new Arducam(RobotController.hardwareMap());
+		arducam = new Arducam();
 	}
 
 	public Drivetrain getDrivetrain() {
@@ -177,7 +177,7 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public Command init(HardwareMap hwMap) {
+	public Command init() {
 		return parallel(
 			intake.setRampUp(),
 			launcher.closeGate()

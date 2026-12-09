@@ -31,7 +31,11 @@ public class Arducam implements Mechanism {
 	private Position cameraPose = new Position(DistanceUnit.CM, 5, 5, 5, 5);
 	private YawPitchRollAngles angles = new YawPitchRollAngles(AngleUnit.DEGREES, 0, 60, 0, 0);
 
-	public Arducam(HardwareMap hwMap) {
+	public Arducam() {
+
+	}
+
+	public void init(HardwareMap hwMap) {
 
 		aprilTagProcessor = new AprilTagProcessor.Builder()
 				.setDrawTagID(true)
