@@ -38,17 +38,14 @@ public class Arducam implements Mechanism {
 	}
 
 	public void init(HardwareMap hwMap) {
-		if (visionPortal != null) return;
+		if (visionPortal != null)
+			return;
 
-		aprilTagProcessor = new AprilTagProcessor.Builder()
-				.setDrawTagID(true)
-				.setDrawTagOutline(true)
-				.setDrawAxes(true)
-				.setCameraPose(cameraPose, angles)
-				.setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
-				.setDrawCubeProjection(true)
-				.setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-				.build();
+		aprilTagProcessor = new AprilTagProcessor.Builder().setDrawTagID(true).setDrawTagOutline(true).setDrawAxes(
+			true
+		).setCameraPose(cameraPose, angles).setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11).setDrawCubeProjection(
+			true
+		).setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES).build();
 
 		VisionPortal.Builder builder = new VisionPortal.Builder();
 
@@ -89,11 +86,11 @@ public class Arducam implements Mechanism {
 				continue;
 			}
 			return new Pose2D(
-					DistanceUnit.INCH,
-					pos.x,
-					pos.y,
-					AngleUnit.DEGREES,
-					orientation.getYaw(AngleUnit.DEGREES)
+				DistanceUnit.INCH,
+				pos.x,
+				pos.y,
+				AngleUnit.DEGREES,
+				orientation.getYaw(AngleUnit.DEGREES)
 			);
 		}
 
@@ -112,21 +109,35 @@ public class Arducam implements Mechanism {
 		double pedroY = 72.0 - ftcX;
 		double pedroHeading = ftcHeading - Math.PI / 2.0;
 		return new Pose(
-				pedroX,
-				pedroY,
-				pedroHeading
+			pedroX,
+			pedroY,
+			pedroHeading
 		);
 	}
 
 	public void debug(AprilTagDetection detection) {
-		if (detection == null) return;
+		if (detection == null)
+			return;
 		if (detection instanceof AprilTagSingleDetection) {
 			AprilTagSingleDetection det = (AprilTagSingleDetection) detection;
 			if (det.ftcPose != null) {
-				Telemetry.log("", String.format("\n==== (ID %d) %s", det.id, det.metadata != null ? det.metadata.name : "Tag"));
-				Telemetry.log("", String.format("XYZ %6.1f %6.1f %6.1f  (inch)", det.ftcPose.x, det.ftcPose.y, det.ftcPose.z));
-				Telemetry.log("", String.format("PRY %6.1f %6.1f %6.1f  (deg)", det.ftcPose.pitch, det.ftcPose.roll, det.ftcPose.yaw));
-				Telemetry.log("", String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", det.ftcPose.range, det.ftcPose.bearing, det.ftcPose.elevation));
+				Telemetry.log(
+					"", String.format("\n==== (ID %d) %s", det.id, det.metadata != null ? det.metadata.name : "Tag")
+				);
+				Telemetry.log(
+					"", String.format("XYZ %6.1f %6.1f %6.1f  (inch)", det.ftcPose.x, det.ftcPose.y, det.ftcPose.z)
+				);
+				Telemetry.log(
+					"",
+					String.format("PRY %6.1f %6.1f %6.1f  (deg)", det.ftcPose.pitch, det.ftcPose.roll, det.ftcPose.yaw)
+				);
+				Telemetry.log(
+					"",
+					String.format(
+						"RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", det.ftcPose.range, det.ftcPose.bearing,
+						det.ftcPose.elevation
+					)
+				);
 			} else {
 				Telemetry.log("", String.format("\n==== (ID %d) Unknown", det.id));
 				Telemetry.log("", String.format("Center %6.0f %6.0f   (pixels)", det.center.x, det.center.y));

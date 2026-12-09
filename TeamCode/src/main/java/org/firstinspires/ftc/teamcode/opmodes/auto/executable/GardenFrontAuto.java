@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto.executable;
 
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.BallType;
@@ -12,6 +13,7 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Garden Auto")
+@Disabled
 public class GardenFrontAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;

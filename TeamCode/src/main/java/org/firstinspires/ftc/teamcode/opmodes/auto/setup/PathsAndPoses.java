@@ -49,7 +49,7 @@ public class PathsAndPoses {
 		}
 
 		public final Path gardenIntakePose_To_startingPose() {
-			return Paths.line(gardenIntakePose, startingPose).linear(gardenIntakePose, startingPose);
+			return Paths.line(gardenIntakePose, startingPose).linear(gardenIntakePose, afterFarFlowerIntakePose);
 		}
 
 		public final Path currentPose_To_frontLeavePose(Pose currPose) {

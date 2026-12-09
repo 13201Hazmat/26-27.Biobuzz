@@ -93,27 +93,44 @@ public class Runnables {
 			intake(paths.cp.startingPose_To_gardenIntakePose()),
 			waitMs(2000),
 			move(paths.cp.gardenIntakePose_To_startingPose()),
-			launch(),
 			conditional(
-				goThroughMiddle,
-				// if true go through the middle
+				() -> robot.getArducam().canSeeTag(),
 				sequential(
-					move(paths.leavePoses.midLeavePoses.midPose_To_midLeavePose()),
-					decidePath(
-						isFront,
-						paths.leavePoses.midLeavePoses.midLeavePose_To_frontLeavePose(),
-						paths.leavePoses.midLeavePoses.midLeavePose_To_backLeavePose()
+					launch(),
+					conditional(
+						goThroughMiddle,
+						// if true go through the middle
+						sequential(
+							move(paths.leavePoses.midLeavePoses.midPose_To_midLeavePose()),
+							decidePath(
+								isFront,
+								paths.leavePoses.midLeavePoses.midLeavePose_To_frontLeavePose(),
+								paths.leavePoses.midLeavePoses.midLeavePose_To_backLeavePose()
+							)
+						),
+						// if false dont go through middle
+						sequential(
+							decidePath(
+								isFront,
+								paths.leavePoses.startingPose_To_frontLeavePose(),
+								paths.leavePoses.startingPose_To_backLeavePose()
+							)
+						)
 					)
 				),
-				// if false dont go through middle
+				// If hive tipped
 				sequential(
+					move(paths.leavePoses.gardenIntakePose_To_shootPose()),
+					instant(() -> robot.getTurret().setTurretAngle(10)),
+					launch(),
 					decidePath(
-						isFront,
-						paths.leavePoses.startingPose_To_frontLeavePose(),
-						paths.leavePoses.startingPose_To_backLeavePose()
+							isFront,
+							paths.leavePoses.shootPose_To_frontLeavePose(),
+							paths.leavePoses.shootPose_To_backLeavePose()
 					)
 				)
 			)
+
 		);
 	}
 

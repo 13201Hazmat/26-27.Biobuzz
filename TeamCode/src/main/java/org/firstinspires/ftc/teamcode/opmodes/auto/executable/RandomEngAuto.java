@@ -15,6 +15,7 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Random Eng Auto")
+@Disabled
 public class RandomEngAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;

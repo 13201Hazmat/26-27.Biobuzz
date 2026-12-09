@@ -256,20 +256,20 @@ public class HazmatRobot implements NextRobot {
 
 	public void startFieldCentricDrive(Gamepad gamepad) {
 		DrivePowers powers = ManualDrive.fieldCentric(
-				-gamepad.left_stick_y,
-				gamepad.left_stick_x,
-				gamepad.right_stick_x,
-				follower.pose().heading()
+			-gamepad.left_stick_y,
+			gamepad.left_stick_x,
+			gamepad.right_stick_x,
+			follower.pose().heading()
 		);
 		ManualDrive.driveOrHold(getFollower(), powers);
 	}
 
 	public void startRobotCentricDrive(Gamepad gamepad) {
 		ManualDrive.driveOrHold(
-				getFollower(),
-				-gamepad.left_stick_y,
-				gamepad.left_stick_x,
-				-gamepad.right_stick_x
+			getFollower(),
+			-gamepad.left_stick_y,
+			gamepad.left_stick_x,
+			-gamepad.right_stick_x
 		);
 	}
 
