@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.robot;
 
+import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.onInterrupt;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -14,8 +15,10 @@ import androidx.annotation.Nullable;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
@@ -24,6 +27,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.transfer.Transfer;
+import org.firstinspires.ftc.teamcode.mechanisms.vision.Arducam;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.Set;
@@ -38,14 +42,14 @@ public class HazmatRobot implements NextRobot {
 
 	private Follower follower;
 	private final Drivetrain drivetrain;
-	private Intake intake;
+	private final Intake intake;
 	private final Transfer transfer;
 	private Turret turret;
 	private final Launcher launcher;
+	private final Arducam arducam;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
-
 	private boolean debugEnabled = false;
 
 	private NextOpMode activeOpMode = null;
@@ -75,6 +79,7 @@ public class HazmatRobot implements NextRobot {
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
+		arducam = new Arducam();
 	}
 
 	public Drivetrain getDrivetrain() {
@@ -97,6 +102,10 @@ public class HazmatRobot implements NextRobot {
 		return launcher;
 	}
 
+	public Arducam getArducam() {
+		return arducam;
+	}
+
 	public Follower getFollower() {
 		if (follower == null) {
 			follower = Constants.create(RobotController.hardwareMap());
@@ -117,13 +126,15 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public void setPose(Pose pose) {
-		getFollower().setPose(pose);
+		if (pose != null) {
+			getFollower().setPose(pose);
+		}
 	}
 
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, drivetrain, launcher, turret);
+		return Set.of(intake, transfer, drivetrain, launcher, turret, arducam);
 	}
 
 	public void toggleManualTransfer() {
@@ -166,10 +177,11 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public Command init() {
+	public Command init(HardwareMap hwMap) {
 		return parallel(
 			intake.setRampUp(),
-			launcher.closeGate()
+			launcher.closeGate(),
+			instant(() -> arducam.init(hwMap))
 		);
 	}
 
@@ -195,6 +207,10 @@ public class HazmatRobot implements NextRobot {
 			isLaunching = false;
 		}));
 		// .unless(() -> transfer.getTransferSensing().getStoredBalls().isEmpty());
+	}
+
+	public Command relocalize() {
+		return instant(() -> setPose(getArducam().getPedroPose()));
 	}
 
 	public void debugAll() {
@@ -261,5 +277,6 @@ public class HazmatRobot implements NextRobot {
 		}
 
 		follower.update();
+		arducam.update();
 	}
 }

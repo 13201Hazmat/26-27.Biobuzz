@@ -41,7 +41,7 @@ public class BasicFrontAuto extends NextOpMode {
 
 	@Override
 	public void disabledPeriodic() {
-		robot.init().schedule();
+		robot.init(hardwareMap).schedule();
 	}
 
 	@Override
