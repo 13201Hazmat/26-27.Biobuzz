@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 
@@ -128,6 +130,14 @@ public class Intake implements Mechanism {
 		} else if (intakeState == IntakeState.REVERSE) {
 			intakeState = IntakeState.FORWARD;
 		}
+	}
+
+	public Command quickReverse(){
+		return sequential(
+			setReverse(),
+			waitMs(500),
+			setForward()
+		);
 	}
 
 	public void debug() {

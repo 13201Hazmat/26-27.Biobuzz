@@ -2,27 +2,22 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
-import com.pedropathing.drivetrain.DrivePowers;
-import com.pedropathing.follower.ManualDrive;
-
-import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
 import dev.nextftc.robot.opmode.BulkReadHook;
 import dev.nextftc.robot.opmode.NextOpMode;
+import dev.nextftc.robot.opmode.NextTeleop;
 import dev.nextftc.robot.triggers.CommandGamepad;
 import dev.nextftc.robot.triggers.Trigger;
-
-public abstract class TeleOp extends NextOpMode {
+@NextTeleop(name = "TeleOp")
+public class TeleOp extends NextOpMode {
 	private final HazmatRobot robot;
-	public TeleOp(HazmatRobot robot, Alliance alliance) {
+	public TeleOp(HazmatRobot robot) {
 		super(robot, BulkReadHook.INSTANCE);
 		this.robot = robot;
 
 		robot.setActiveOpMode(this);
-
-		Alliance.currentAlliance = alliance;
 
 		Trigger.Companion.getDefaultEventLoop().clear();
 
@@ -41,16 +36,13 @@ public abstract class TeleOp extends NextOpMode {
 		gp2();
 	}
 
-	protected void gp1() {
+	private void gp1() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
-		// robot.getDrivetrain().startDrive(gamepad1/* , () -> robot.getPose().heading()
-		// */);
-
-		gp1.rightBumper().onTrue(instant(() -> robot.getIntake().cycle()).with(instant(robot::setManualTransferTrue)));
+		gp1.rightBumper().onTrue(robot.getIntake().quickReverse());
 		gp1.leftStickButton().onTrue(instant(robot::toggleManualTransfer));
 		gp1.rightStickButton().onTrue(robot.getIntake().toggleRamp());
-		gp1.square().onTrue(instant(() -> robot.relocalize(Alliance.currentAlliance)));
+		gp1.square().onTrue(instant(robot::relocalize));
 
 		gp1.leftTrigger().isOver(0.2).onTrue(instant(() -> robot.setDebugEnabled(true))).onFalse(
 			instant(() -> robot.setDebugEnabled(false))
@@ -59,7 +51,7 @@ public abstract class TeleOp extends NextOpMode {
 		gp1.rightTrigger().isOver(0.2).onTrue(robot.launch());
 	}
 
-	protected void gp2() {
+	private void gp2() {
 		CommandGamepad gp2 = new CommandGamepad(gamepad2);
 
 		gp2.rightBumper().onTrue(instant(() -> robot.getLauncher().adjustOffset(true)));
@@ -78,15 +70,6 @@ public abstract class TeleOp extends NextOpMode {
 
 	@Override
 	public void periodic() {
-		// DrivePowers powers = ManualDrive.fieldCentric(
-		// -gamepad1.left_stick_y,
-		// gamepad1.left_stick_x,
-		// gamepad1.right_stick_x,
-		// robot.getFollower().pose().heading()
-		// );
-		//
-		// ManualDrive.driveOrHold(robot.getFollower(), powers);
-
 		robot.startRobotCentricDrive(gamepad1);
 	}
 }
