@@ -6,6 +6,7 @@ import com.pedropathing.controllers.Controller;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Matrix;
 import com.pedropathing.math.Vector2D;
+import com.pedropathing.paths.Path;
 import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.OctoQuadConfig;
@@ -20,14 +21,14 @@ import org.firstinspires.ftc.teamcode.data.Config;
 public class Constants {
 
     public static MecanumConfig driveConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set(Config.fL);
-        c.frontRightName.set(Config.fR);
-        c.backLeftName.set(Config.bL);
-        c.backRightName.set(Config.bR);
+        c.frontLeftName.set("frontLeft");
+        c.frontRightName.set("frontRight");
+        c.backLeftName.set("backLeft");
+        c.backRightName.set("backRight");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
     public static OctoQuadConfig octoQuadConfig = new OctoQuadConfig(c -> {

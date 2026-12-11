@@ -14,7 +14,7 @@ import dev.nextftc.telemetry.Telemetry;
 public class TransferTracking implements Mechanism {
 
 	private final NextDigitalSensor intakeBeamBreak = new NextDigitalSensor(
-			Config.intakeBeamBreakModule, Config.intakeBeamBreakPort
+		"intakeBeamBreak", false
 	);
 	private final NextDigitalSensor launcherBeamBreak = new NextDigitalSensor(
 		Config.launcherBeamBreakModule, Config.launcherBeamBreakPort
