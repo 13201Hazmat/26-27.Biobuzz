@@ -48,6 +48,7 @@ public class BasicBackAuto extends NextOpMode {
 
 	@Override
 	public void periodic() {
+		robot.getFollower().update();
 		telemetry.addData("POSE", robot.getFollower().pose());
 		telemetry.addData("ALLIANCE", Alliance.currentAlliance);
 		telemetry.update();

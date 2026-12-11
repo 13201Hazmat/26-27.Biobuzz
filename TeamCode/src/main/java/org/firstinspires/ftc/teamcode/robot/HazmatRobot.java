@@ -12,16 +12,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.pedropathing.api.PoseFactory;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
+import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
@@ -39,6 +37,7 @@ import dev.nextftc.robot.opmode.NextUtility;
 public class HazmatRobot implements NextRobot {
 
 	private Follower follower;
+	private final Drivetrain drivetrain;
 	private Intake intake;
 	private final Transfer transfer;
 	private Turret turret;
@@ -51,7 +50,8 @@ public class HazmatRobot implements NextRobot {
 
 	private NextOpMode activeOpMode = null;
 	private PoseFactory f = PoseFactory.degrees();
-	public final Pose hpCorner = f.of(7.9, 132, -90);
+	public final Pose blueHpCorner = f.of(133.432, 7.569, 90);
+	public final Pose rightHpCorner = f.of(7.9, 132, -90);
 
 	@Nullable
 	public NextOpMode getActiveOpMode() {
@@ -65,11 +65,20 @@ public class HazmatRobot implements NextRobot {
 		this.activeOpMode = activeOpMode;
 	}
 
+	public Alliance getAlliance() {
+		return Alliance.currentAlliance;
+	}
+
 	public HazmatRobot() {
+		drivetrain = new Drivetrain();
 		intake = new Intake();
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
+	}
+
+	public Drivetrain getDrivetrain() {
+		return drivetrain;
 	}
 
 	public Intake getIntake() {
@@ -114,7 +123,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, launcher, turret);
+		return Set.of(intake, transfer, drivetrain, launcher, turret);
 	}
 
 	public void toggleManualTransfer() {
@@ -132,15 +141,29 @@ public class HazmatRobot implements NextRobot {
 		return activeOpMode != null && activeOpMode.getClass().isAnnotationPresent(NextUtility.class);
 	}
 
-	public void relocalize() {
-		setPose(hpCorner);
+	public void relocalize(Alliance a) {
+		if (a == Alliance.RED) {
+			setPose(rightHpCorner);
+		}
+		if (a == Alliance.BLUE) {
+			setPose(blueHpCorner);
+		}
 	}
-	public void setTargetPose(Pose current) {
+	public void setTargetPose(Alliance a, Pose current) {
+		if (a == Alliance.RED) {
 			if (current.y() > 70.5) {
-				TurretPoses.targetPose = TurretPoses.farHive;
+				TurretPoses.targetPose = TurretPoses.redFarHive;
 			} else {
-				TurretPoses.targetPose = TurretPoses.audienceHive;
+				TurretPoses.targetPose = TurretPoses.redAudienceHive;
 			}
+		}
+		if (a == Alliance.BLUE) {
+			if (current.y() > 70.5) {
+				TurretPoses.targetPose = TurretPoses.blueFarHive;
+			} else {
+				TurretPoses.targetPose = TurretPoses.blueAudienceHive;
+			}
+		}
 	}
 
 	public Command init() {
@@ -176,6 +199,7 @@ public class HazmatRobot implements NextRobot {
 
 	public void debugAll() {
 		transfer.debug();
+		drivetrain.debug();
 		intake.debug();
 		launcher.debug();
 		turret.debug();
@@ -207,16 +231,6 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public Command quickReverse(){
-		return sequential(
-				instant(()->isTransferManual = true),
-				intake.setReverse(),
-				waitMs(500),
-				instant(()->isTransferManual = false),
-				intake.setForward()
-		);
-	}
-
 	private void setIntakeAndTransfer(boolean on) {
 		if (isTransferManual)
 			return;
@@ -230,28 +244,9 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public void startFieldCentricDrive(Gamepad gamepad) {
-		DrivePowers powers = ManualDrive.fieldCentric(
-			-gamepad.left_stick_y,
-			gamepad.left_stick_x,
-			gamepad.right_stick_x,
-			follower.pose().heading()
-		);
-		ManualDrive.driveOrHold(getFollower(), powers);
-	}
-
-	public void startRobotCentricDrive(Gamepad gamepad) {
-		ManualDrive.driveOrHold(
-				getFollower(),
-				-gamepad.left_stick_y,
-				gamepad.left_stick_x,
-				-gamepad.right_stick_x
-		);
-	}
-
 	@Override
 	public void periodic() {
-		setTargetPose(getPose());
+		setTargetPose(getAlliance(), getPose());
 
 		if (!isUtilityOpMode()) {
 			updateStates();
@@ -265,6 +260,6 @@ public class HazmatRobot implements NextRobot {
 			debugAll();
 		}
 
-		getFollower().update();
+		follower.update();
 	}
 }
