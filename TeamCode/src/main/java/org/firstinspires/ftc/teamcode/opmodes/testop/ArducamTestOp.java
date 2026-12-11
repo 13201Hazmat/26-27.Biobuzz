@@ -20,7 +20,8 @@ public class ArducamTestOp extends NextOpMode {
 	public ArducamTestOp(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
-
+		robot.getFollower().setPose(new Pose(55.2, 8.2, Math.toRadians(180)));
+		robot.getArducam().init(hardwareMap);
 		robot.setActiveOpMode(this);
 	}
 
@@ -47,6 +48,9 @@ public class ArducamTestOp extends NextOpMode {
 	public void periodic() {
 		robot.startRobotCentricDrive(gamepad1);
 		robot.getArducam().update();
+		telemetry.addData("Can see april tag", robot.getArducam().canSeeTag());
+		telemetry.addData("Relocalize point", robot.getArducam().getPedroPose());
+		telemetry.update();
 	}
 
 	@Override

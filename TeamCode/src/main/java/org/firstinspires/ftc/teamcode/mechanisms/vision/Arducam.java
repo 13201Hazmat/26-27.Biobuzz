@@ -34,7 +34,6 @@ public class Arducam implements Mechanism {
 	private YawPitchRollAngles angles = new YawPitchRollAngles(AngleUnit.DEGREES, 0, 40, 0, 0);
 
 	public Arducam() {
-		init(RobotController.hardwareMap());
 	}
 
 	public void init(HardwareMap hwMap) {
