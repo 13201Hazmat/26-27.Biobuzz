@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 
@@ -21,7 +23,7 @@ public class Intake implements Mechanism {
 	private static final double OFF = 0.0;
 	private static final double CALIB_DELTA = 0.1;
 
-	private final double RAMP_UP_POS = 0.62;
+	private final double RAMP_UP_POS = 0.65;
 	private final double RAMP_DOWN_POS = 0.98;
 
 	private double powerValue = 0.0;
@@ -129,6 +131,8 @@ public class Intake implements Mechanism {
 			intakeState = IntakeState.FORWARD;
 		}
 	}
+
+
 
 	public void debug() {
 		Telemetry.log("INTAKE STATE", intakeState);
