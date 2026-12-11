@@ -136,11 +136,11 @@ public class HazmatRobot implements NextRobot {
 		setPose(hpCorner);
 	}
 	public void setTargetPose(Pose current) {
-			if (current.y() > 70.5) {
-				TurretPoses.targetPose = TurretPoses.farHive;
-			} else {
-				TurretPoses.targetPose = TurretPoses.audienceHive;
-			}
+		if (current.y() > 70.5) {
+			TurretPoses.targetPose = TurretPoses.farHive;
+		} else {
+			TurretPoses.targetPose = TurretPoses.audienceHive;
+		}
 	}
 
 	public Command init() {
@@ -207,13 +207,13 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public Command quickReverse(){
+	public Command quickReverse() {
 		return sequential(
-				instant(()->isTransferManual = true),
-				intake.setReverse(),
-				waitMs(500),
-				instant(()->isTransferManual = false),
-				intake.setForward()
+			instant(() -> isTransferManual = true),
+			intake.setReverse(),
+			waitMs(500),
+			instant(() -> isTransferManual = false),
+			intake.setForward()
 		);
 	}
 
@@ -242,10 +242,10 @@ public class HazmatRobot implements NextRobot {
 
 	public void startRobotCentricDrive(Gamepad gamepad) {
 		ManualDrive.driveOrHold(
-				getFollower(),
-				-gamepad.left_stick_y,
-				gamepad.left_stick_x,
-				-gamepad.right_stick_x
+			getFollower(),
+			-gamepad.left_stick_y,
+			gamepad.left_stick_x,
+			-gamepad.right_stick_x
 		);
 	}
 

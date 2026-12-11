@@ -132,8 +132,6 @@ public class Intake implements Mechanism {
 		}
 	}
 
-
-
 	public void debug() {
 		Telemetry.log("INTAKE STATE", intakeState);
 		Telemetry.log("INTAKE MOTOR SPEED:", intakeMotor.getThrottle());
