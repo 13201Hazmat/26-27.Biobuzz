@@ -21,12 +21,12 @@ public class TeleOp extends NextOpMode {
 
 		Trigger.Companion.getDefaultEventLoop().clear();
 
-		robot.setPose(PoseStorage.get());
 	}
 
 	@Override
 	public void disabledPeriodic() {
-		robot.getFollower();
+		robot.startFollower(PoseStorage.get());
+
 	}
 
 	@Override

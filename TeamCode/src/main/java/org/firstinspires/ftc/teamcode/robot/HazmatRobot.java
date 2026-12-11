@@ -49,6 +49,8 @@ public class HazmatRobot implements NextRobot {
 
 	private boolean debugEnabled = false;
 
+	private boolean intialized = false;
+
 	private NextOpMode activeOpMode = null;
 	private PoseFactory f = PoseFactory.degrees();
 	public final Pose hpCorner = f.of(7.9, 132, -90);
@@ -62,8 +64,11 @@ public class HazmatRobot implements NextRobot {
 		if (activeOpMode != null) {
 			offAll();
 		}
+		intialized = false;
 		this.activeOpMode = activeOpMode;
 	}
+
+
 
 	public HazmatRobot() {
 		intake = new Intake();
@@ -93,6 +98,13 @@ public class HazmatRobot implements NextRobot {
 			follower = Constants.create(RobotController.hardwareMap());
 		}
 		return follower;
+	}
+
+	public void startFollower(Pose p){
+		if (!intialized){
+			setPose(p);
+			intialized = true;
+		}
 	}
 
 	public Command moveToPoint(com.pedropathing.paths.Path path) {
