@@ -39,7 +39,7 @@ public class TeleOp extends NextOpMode {
 	private void gp1() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
 
-		gp1.rightBumper().onTrue(robot.getIntake().quickReverse());
+		gp1.rightBumper().onTrue(robot.quickReverse());
 		gp1.leftStickButton().onTrue(instant(robot::toggleManualTransfer));
 		gp1.rightStickButton().onTrue(robot.getIntake().toggleRamp());
 		gp1.square().onTrue(instant(robot::relocalize));

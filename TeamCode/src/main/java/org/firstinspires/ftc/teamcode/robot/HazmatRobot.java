@@ -207,6 +207,16 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
+	public Command quickReverse(){
+		return sequential(
+				instant(()->isTransferManual = true),
+				intake.setReverse(),
+				waitMs(500),
+				instant(()->isTransferManual = false),
+				intake.setForward()
+		);
+	}
+
 	private void setIntakeAndTransfer(boolean on) {
 		if (isTransferManual)
 			return;

@@ -132,13 +132,7 @@ public class Intake implements Mechanism {
 		}
 	}
 
-	public Command quickReverse(){
-		return sequential(
-			setReverse(),
-			waitMs(500),
-			setForward()
-		);
-	}
+
 
 	public void debug() {
 		Telemetry.log("INTAKE STATE", intakeState);
