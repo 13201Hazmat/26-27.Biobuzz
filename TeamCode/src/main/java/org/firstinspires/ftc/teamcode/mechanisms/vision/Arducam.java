@@ -71,6 +71,36 @@ public class Arducam implements Mechanism {
 		return detections != null && !detections.isEmpty();
 	}
 
+	// Red scoring: 30-33, blue scoring: 42-45
+	public boolean canSeeScoringTag() {
+		return canSeeTagInRanges(30, 33, 42, 45);
+	}
+
+	// Red audience: 34-37, blue audience: 38-41
+	public boolean canSeeAudienceTag() {
+		return canSeeTagInRanges(34, 37, 38, 41);
+	}
+
+	private boolean canSeeTagInRanges(int startA, int endA, int startB, int endB) {
+		if (aprilTagProcessor == null) {
+			return false;
+		}
+		List<AprilTagDetection> detections = aprilTagProcessor.getDetections();
+		if (detections == null || detections.isEmpty()) {
+			return false;
+		}
+		for (AprilTagDetection detection : detections) {
+			if (!(detection instanceof AprilTagSingleDetection)) {
+				continue;
+			}
+			int id = ((AprilTagSingleDetection) detection).id;
+			if ((id >= startA && id <= endA) || (id >= startB && id <= endB)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private Pose2D getRelocalizationPosition() {
 		if (detectedTags == null || detectedTags.isEmpty()) {
 			return null;
@@ -97,7 +127,10 @@ public class Arducam implements Mechanism {
 	}
 
 	public Pose getPedroPose() {
-		Pose2D ftcPose = getRelocalizationPosition();
+		return toPedroPose(getRelocalizationPosition());
+	}
+
+	private Pose toPedroPose(Pose2D ftcPose) {
 		if (ftcPose == null) {
 			return null;
 		}
