@@ -5,8 +5,6 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.teamcode.data.Alliance;
-
 public class PathsAndPoses {
 
 	public static PoseFactory factory = PoseFactory.degrees();
@@ -27,10 +25,8 @@ public class PathsAndPoses {
 
 	public static class TurretPoses {
 		public static Pose targetPose = factory.of(0, 0, 0);
-		public static final Pose redAudienceHive = factory.of(58, 53, 0);
-		public static final Pose redFarHive = factory.of(58, 88, 0);
-		public static final Pose blueAudienceHive = factory.of(84, 53, 0);
-		public static final Pose blueFarHive = factory.of(84, 88, 0);
+		public static final Pose audienceHive = factory.of(58, 53, 0);
+		public static final Pose farHive = factory.of(58, 88, 0);
 	}
 
 	/* Auto Path Poses */

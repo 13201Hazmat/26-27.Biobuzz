@@ -51,8 +51,7 @@ public class HazmatRobot implements NextRobot {
 
 	private NextOpMode activeOpMode = null;
 	private PoseFactory f = PoseFactory.degrees();
-	public final Pose blueHpCorner = f.of(133.432, 7.569, 90);
-	public final Pose rightHpCorner = f.of(7.9, 132, -90);
+	public final Pose hpCorner = f.of(7.9, 132, -90);
 
 	@Nullable
 	public NextOpMode getActiveOpMode() {
@@ -64,10 +63,6 @@ public class HazmatRobot implements NextRobot {
 			offAll();
 		}
 		this.activeOpMode = activeOpMode;
-	}
-
-	public Alliance getAlliance() {
-		return Alliance.currentAlliance;
 	}
 
 	public HazmatRobot() {
@@ -137,28 +132,14 @@ public class HazmatRobot implements NextRobot {
 		return activeOpMode != null && activeOpMode.getClass().isAnnotationPresent(NextUtility.class);
 	}
 
-	public void relocalize(Alliance a) {
-		if (a == Alliance.RED) {
-			setPose(rightHpCorner);
-		}
-		if (a == Alliance.BLUE) {
-			setPose(blueHpCorner);
-		}
+	public void relocalize() {
+		setPose(hpCorner);
 	}
-	public void setTargetPose(Alliance a, Pose current) {
-		if (a == Alliance.RED) {
-			if (current.y() > 70.5) {
-				TurretPoses.targetPose = TurretPoses.redFarHive;
-			} else {
-				TurretPoses.targetPose = TurretPoses.redAudienceHive;
-			}
-		}
-		if (a == Alliance.BLUE) {
-			if (current.y() > 70.5) {
-				TurretPoses.targetPose = TurretPoses.blueFarHive;
-			} else {
-				TurretPoses.targetPose = TurretPoses.blueAudienceHive;
-			}
+	public void setTargetPose(Pose current) {
+		if (current.y() > 70.5) {
+			TurretPoses.targetPose = TurretPoses.farHive;
+		} else {
+			TurretPoses.targetPose = TurretPoses.audienceHive;
 		}
 	}
 
@@ -226,6 +207,16 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
+	public Command quickReverse() {
+		return sequential(
+			instant(() -> isTransferManual = true),
+			intake.setReverse(),
+			waitMs(500),
+			instant(() -> isTransferManual = false),
+			intake.setForward()
+		);
+	}
+
 	private void setIntakeAndTransfer(boolean on) {
 		if (isTransferManual)
 			return;
@@ -260,7 +251,7 @@ public class HazmatRobot implements NextRobot {
 
 	@Override
 	public void periodic() {
-		setTargetPose(getAlliance(), getPose());
+		setTargetPose(getPose());
 
 		if (!isUtilityOpMode()) {
 			updateStates();
