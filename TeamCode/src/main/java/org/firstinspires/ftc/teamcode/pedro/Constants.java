@@ -20,14 +20,14 @@ import org.firstinspires.ftc.teamcode.data.Config;
 public class Constants {
 
     public static MecanumConfig driveConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set(Config.fL);
-        c.frontRightName.set(Config.fR);
-        c.backLeftName.set(Config.bL);
-        c.backRightName.set(Config.bR);
+        c.frontLeftName.set("backLeft");
+        c.frontRightName.set("backRight");
+        c.backLeftName.set("frontLeft");
+        c.backRightName.set("frontRight");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
     public static OctoQuadConfig octoQuadConfig = new OctoQuadConfig(c -> {
