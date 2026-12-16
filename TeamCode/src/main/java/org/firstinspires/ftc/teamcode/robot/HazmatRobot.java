@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.robot;
 
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.onInterrupt;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -17,11 +16,9 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.commands.Commands;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
@@ -29,7 +26,6 @@ import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.transfer.Transfer;
-import org.firstinspires.ftc.teamcode.mechanisms.vision.Arducam;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.Set;
@@ -47,7 +43,6 @@ public class HazmatRobot implements NextRobot {
 	private final Transfer transfer;
 	private Turret turret;
 	private final Launcher launcher;
-	private final Arducam arducam;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
@@ -79,7 +74,6 @@ public class HazmatRobot implements NextRobot {
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
-		arducam = new Arducam();
 	}
 
 	public Intake getIntake() {
@@ -96,10 +90,6 @@ public class HazmatRobot implements NextRobot {
 
 	public Launcher getLauncher() {
 		return launcher;
-	}
-
-	public Arducam getArducam() {
-		return arducam;
 	}
 
 	public Follower getFollower() {
@@ -130,7 +120,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, launcher, turret, arducam);
+		return Set.of(intake, transfer, launcher, turret);
 	}
 
 	public void toggleManualTransfer() {
@@ -204,9 +194,9 @@ public class HazmatRobot implements NextRobot {
 		// .unless(() -> transfer.getTransferSensing().getStoredBalls().isEmpty());
 	}
 
-	public Command relocalize() {
-		return instant(() -> setPose(getArducam().getPedroPose()));
-	}
+//	public Command relocalize() {
+//		return instant(() -> setPose(getArducam().getPedroPose()));
+//	}
 
 	public void debugAll() {
 		transfer.debug();
@@ -290,6 +280,5 @@ public class HazmatRobot implements NextRobot {
 		}
 
 		follower.update();
-		arducam.update();
 	}
 }

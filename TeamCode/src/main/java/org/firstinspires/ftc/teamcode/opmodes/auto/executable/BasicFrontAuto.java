@@ -36,7 +36,7 @@ public class BasicFrontAuto extends NextOpMode {
 		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
 		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
 		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		runnables.leaveAuto(() -> true).schedule();
+		runnables.leaveAuto().schedule();
 	}
 
 	@Override

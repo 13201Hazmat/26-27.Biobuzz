@@ -13,7 +13,6 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Garden Auto")
-@Disabled
 public class GardenFrontAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;
@@ -38,7 +37,7 @@ public class GardenFrontAuto extends NextOpMode {
 		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
 		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
 		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		runnables.preloadAuto(() -> false, () -> false).schedule();
+		runnables.preloadAuto().schedule();
 	}
 
 	@Override

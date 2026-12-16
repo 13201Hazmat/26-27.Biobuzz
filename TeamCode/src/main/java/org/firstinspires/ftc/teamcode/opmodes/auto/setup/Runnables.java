@@ -7,6 +7,7 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.ivy.Command;
@@ -71,7 +72,7 @@ public class Runnables {
 		);
 	}
 
-	public Command leaveAuto(BooleanSupplier isFront) {
+	public Command leaveAuto() {
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
 			waitMs(1000),
@@ -84,53 +85,18 @@ public class Runnables {
 		);
 	}
 
-	public Command preloadAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
+	public Command preloadAuto() {
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
-			waitMs(1000),
+			robot.getIntake().setOff(),
+			waitMs(500),
 			launch(),
-			waitMs(2000),
+			waitMs(500),
 			intake(paths.cp.startingPose_To_gardenIntakePose()),
-			waitMs(2000),
-			move(paths.cp.gardenIntakePose_To_startingPose()),
-			conditional(
-				() -> robot.getArducam().canSeeTag(),
-				sequential(
-					launch(),
-					conditional(
-						goThroughMiddle,
-						// if true go through the middle
-						sequential(
-							move(paths.leavePoses.midLeavePoses.midPose_To_midLeavePose()),
-							decidePath(
-								isFront,
-								paths.leavePoses.midLeavePoses.midLeavePose_To_frontLeavePose(),
-								paths.leavePoses.midLeavePoses.midLeavePose_To_backLeavePose()
-							)
-						),
-						// if false dont go through middle
-						sequential(
-							decidePath(
-								isFront,
-								paths.leavePoses.startingPose_To_frontLeavePose(),
-								paths.leavePoses.startingPose_To_backLeavePose()
-							)
-						)
-					)
-				),
-				// If hive tipped
-				sequential(
-					move(paths.leavePoses.gardenIntakePose_To_shootPose()),
-					instant(() -> robot.getTurret().setTurretAngle(10)),
-					launch(),
-					decidePath(
-							isFront,
-							paths.leavePoses.shootPose_To_frontLeavePose(),
-							paths.leavePoses.shootPose_To_backLeavePose()
-					)
-				)
-			)
-
+			waitMs(100),
+			intake(paths.leavePoses.gardenIntakePose_To_shootPose()),
+			instant(() -> robot.getTurret().setTurretAngle(10)),
+			launch()
 		);
 	}
 
