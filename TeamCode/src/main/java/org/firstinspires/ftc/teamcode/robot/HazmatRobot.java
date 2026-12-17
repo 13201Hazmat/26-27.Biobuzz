@@ -194,9 +194,9 @@ public class HazmatRobot implements NextRobot {
 		// .unless(() -> transfer.getTransferSensing().getStoredBalls().isEmpty());
 	}
 
-//	public Command relocalize() {
-//		return instant(() -> setPose(getArducam().getPedroPose()));
-//	}
+	// public Command relocalize() {
+	// return instant(() -> setPose(getArducam().getPedroPose()));
+	// }
 
 	public void debugAll() {
 		transfer.debug();

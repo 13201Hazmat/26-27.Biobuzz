@@ -1,48 +1,51 @@
 package org.firstinspires.ftc.teamcode.opmodes.testop;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "Drive Train Debug")
-public class DriveTrainDebug extends OpMode {
-    DcMotorEx frontLeft;
-    DcMotorEx frontRight;
-    DcMotorEx backLeft;
-    DcMotorEx backRight;
+@Utility(name = "Drive Train Debug")
+public class DriveTrainDebug extends LinearOpMode {
+	@Override
+	public void runOpMode() throws InterruptedException {
+		// Declare our motors
+		// Make sure your ID's match your configuration
+		DcMotor frontLeftMotor = hardwareMap.dcMotor.get("frontLeft");
+		DcMotor backLeftMotor = hardwareMap.dcMotor.get("backLeft");
+		DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRight");
+		DcMotor backRightMotor = hardwareMap.dcMotor.get("backRight");
 
-    @Override
-    public void init() {
-         frontLeft = hardwareMap.get(DcMotorEx.class, "frontLeft");
-         frontRight = hardwareMap.get(DcMotorEx.class, "frontRight");
-         backLeft = hardwareMap.get(DcMotorEx.class, "backLeft");
-        backRight = hardwareMap.get(DcMotorEx.class, "backRight");
-    }
+		waitForStart();
 
-    @Override
-    public void loop() {
-        if(gamepad1.dpad_up) {
-            frontLeft.setPower(1.0);
-        } else {
-            frontLeft.setPower(0.0);
-        }
+		if (isStopRequested())
+			return;
 
-        if(gamepad1.dpad_down) {
-            frontRight.setPower(1.0);
-        } else {
-            frontRight.setPower(0.0);
-        }
+		while (opModeIsActive()) {
+			if (gamepad1.dpad_up) {
+				frontLeftMotor.setPower(0.5);
+			} else {
+				frontLeftMotor.setPower(0.0);
+			}
 
-        if(gamepad1.dpad_right) {
-            backLeft.setPower(1.0);
-        } else {
-            backLeft.setPower(0.0);
-        }
+			if (gamepad1.dpad_down) {
+				backLeftMotor.setPower(0.5);
+			} else {
+				backLeftMotor.setPower(0.0);
+			}
 
-        if(gamepad1.dpad_down) {
-            backRight.setPower(1.0);
-        } else {
-            backRight.setPower(0.0);
-        }
-    }
+			if (gamepad1.dpad_right) {
+				frontRightMotor.setPower(0.5);
+			} else {
+				frontRightMotor.setPower(0.0);
+			}
+
+			if (gamepad1.dpad_left) {
+				backRightMotor.setPower(0.5);
+			} else {
+				backRightMotor.setPower(0.0);
+			}
+		}
+	}
 }
