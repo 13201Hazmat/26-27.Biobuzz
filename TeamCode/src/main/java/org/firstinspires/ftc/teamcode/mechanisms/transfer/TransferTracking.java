@@ -7,7 +7,6 @@ import org.firstinspires.ftc.teamcode.data.Config;
 import java.util.ArrayDeque;
 import java.util.Queue;
 
-import dev.nextftc.hardware.RobotController;
 import dev.nextftc.hardware.sensors.NextColorDistanceSensor;
 import dev.nextftc.hardware.sensors.NextDigitalSensor;
 import dev.nextftc.robot.Mechanism;
@@ -15,7 +14,7 @@ import dev.nextftc.telemetry.Telemetry;
 public class TransferTracking implements Mechanism {
 
 	private final NextDigitalSensor intakeBeamBreak = new NextDigitalSensor(
-		RobotController.controlHub(), 2
+		Config.intakeBeamBreakModule, Config.intakeBeamBreakPort
 	);
 	private final NextDigitalSensor launcherBeamBreak = new NextDigitalSensor(
 		Config.launcherBeamBreakModule, Config.launcherBeamBreakPort
