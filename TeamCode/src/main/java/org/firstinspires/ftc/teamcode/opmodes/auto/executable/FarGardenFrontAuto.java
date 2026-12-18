@@ -30,11 +30,8 @@ public class FarGardenFrontAuto extends NextOpMode {
 	@Override
 	public void start() {
 		robot.getFollower().setPose(runnables.paths.cp.startingPose);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		runnables.preloadFarAuto(() -> false, () -> false).schedule();
+		robot.getTransfer().setCount(4);
+		runnables.preloadFarAuto();
 	}
 
 	@Override

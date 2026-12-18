@@ -7,14 +7,12 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
@@ -50,12 +48,12 @@ public class Runnables {
 		);
 	}
 
-	public Command slowIntake(Path path) {
-		return sequential(
-				instant(() -> Constants.foresightConfig.maxAchievableForwardVelocity.set(10.0)),
-				robot.moveToPoint(path),
-				instant(() -> Constants.foresightConfig.maxAchievableForwardVelocity.set(75.29))
-		);
+	public Command moveAtSpeed(Path path, double speed) {
+		return move(path.with(Constants.foresightConfig.maxPathSpeed.at(speed)));
+	}
+
+	public Command intakeAtSpeed(Path path, double speed) {
+		return intake(path.with(Constants.foresightConfig.maxPathSpeed.at(speed)));
 	}
 
 	/* FRONT AUTOS (We are shooting first) */
@@ -109,138 +107,39 @@ public class Runnables {
 		);
 	}
 
-	public Command preloadFarAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
+	public Command preloadFarAuto() {
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
 			waitMs(1000),
 			parallel(robot.getIntake().setForward(), robot.getTransfer().setForward()),
 			launch(),
 			waitMs(500),
-			intake(paths.cp.startingPose_To_gardenIntakePose().with(Constants.foresightConfig.maxPathSpeed.at(0.4))),
+			intakeAtSpeed(paths.cp.startingPose_To_gardenIntakePose(), 0.4),
 			waitMs(1000),
-			conditional(
-				goThroughMiddle,
-				// if true go through the middle
-				sequential(
-					move(paths.leavePoses.midLeavePoses.midPose_To_midLeavePose()),
-					decidePath(
-						isFront,
-						paths.leavePoses.midLeavePoses.midLeavePose_To_frontLeavePose(),
-						paths.leavePoses.midLeavePoses.midLeavePose_To_backLeavePose()
-					)
-				),
-				// if false dont go through middle
-				sequential(
-					move(paths.leavePoses.gardenIntakePose_To_shootPose()),
-					instant(() -> robot.getTurret().setTurretAngle(200)),
-					launch(),
-					decidePath(
-						isFront,
-						paths.leavePoses.shootPose_To_frontLeavePose(),
-						paths.leavePoses.shootPose_To_backLeavePose()
-					)
-				)
-			)
+			// if false dont go through middle
+			// TODO WE ARE RUNNING THIS
+			move(paths.leavePoses.gardenIntakePose_To_shootPose()),
+			instant(() -> robot.getTurret().setTurretAngle(200)),
+			launch(),
+			move(paths.leavePoses.shootPose_To_beforeFarFlowerPose()),
+			move(paths.leavePoses.shootPose_To_frontLeavePose())
 		);
 	}
 
-	public Command closeFlowerAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
+	public Command doubleFlowerAuto() {
 		return sequential(
-			// robot.launch(),
-			intake(paths.cp.startingPose_To_gardenIntakePose()),
+			instant(() -> robot.getTurret().setTurretAngle(242)),
+			waitMs(1000),
+			parallel(robot.getIntake().setForward(), robot.getTransfer().setForward()),
 			launch(),
-			intake(paths.closeFlowerPoses.gardenIntakePose_To_beforeCloseFlowerIntakePose()),
-			robot.getIntake().setRampDown(),
-			intake(paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose()),
-			conditional(
-				goThroughMiddle,
-				sequential(
-					intake(paths.closeFlowerPoses.middlePoses.afterCloseFlowerIntakePose_To_midMiddlePathPose()),
-					robot.getIntake().setRampUp(),
-					intake(paths.closeFlowerPoses.middlePoses.midMiddlePathPose_To_secondMidMiddlePathPose()),
-					// launch(),
-					decidePath(
-						isFront, paths.closeFlowerPoses.middlePoses.secondMidMiddlePathPose_To_frontLeavePose(),
-						paths.closeFlowerPoses.middlePoses.secondMidMiddlePathPose_To_backLeavePose()
-					)
-				),
-				sequential(
-					waitMs(100),
-					decidePath(
-						isFront, paths.closeFlowerPoses.afterCloseFlowerIntakePose_To_frontLeavePose(),
-						paths.closeFlowerPoses.afterCloseFlowerIntakePose_To_backLeavePose()
-					), robot.getIntake().setRampUp()
-
-					// launch()
-				)
-			)
-		);
-	}
-
-	public Command farFlowerAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
-		return sequential(
+			waitMs(500),
+			intakeAtSpeed(paths.cp.startingPose_To_gardenIntakePose(), 0.4),
+			waitMs(1000),
+			// TODO WE ARE RUNNING THIS
+			move(paths.leavePoses.gardenIntakePose_To_shootPose()),
+			instant(() -> robot.getTurret().setTurretAngle(200)),
 			launch(),
-			intake(paths.cp.startingPose_To_gardenIntakePose()),
-			launch(),
-			conditional(
-				goThroughMiddle,
-				sequential(
-					intake(paths.farFlowerPoses.middlePoses.gardenIntakePose_To_midMiddlePose()),
-					intake(paths.farFlowerPoses.middlePoses.midMiddlePose_To_beforeFarFlowerIntakePose()),
-					launch(),
-					intake(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose()),
-					decidePath(
-						isFront, paths.farFlowerPoses.afterFarFlowerIntakePose_To_frontLeavePose(),
-						paths.farFlowerPoses.afterFarFlowerIntakePose_To_backLeavePose()
-					)
-				),
-				sequential(
-					intake(paths.farFlowerPoses.gardenIntakePose_To_midPose()),
-					intake(paths.farFlowerPoses.midPose_To_beforeFarFlowerIntakePose()),
-					launch(),
-					intake(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose()),
-					decidePath(
-						isFront, paths.farFlowerPoses.afterFarFlowerIntakePose_To_frontLeavePose(),
-						paths.farFlowerPoses.afterFarFlowerIntakePose_To_backLeavePose()
-					)
-				)
-			)
-		);
-	}
-
-	public Command doubleFlowerAuto(BooleanSupplier isFront, BooleanSupplier goThroughMiddle) {
-		return sequential(
-			launch(),
-			intake(paths.cp.startingPose_To_gardenIntakePose()),
-			launch(),
-			intake(paths.closeFlowerPoses.gardenIntakePose_To_beforeCloseFlowerIntakePose()),
-			intake(paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose()),
-			conditional(
-				goThroughMiddle, sequential(
-					move(paths.closeFlowerPoses.middlePoses.afterCloseFlowerIntakePose_To_midMiddlePathPose()),
-					move(paths.closeFlowerPoses.middlePoses.midMiddlePathPose_To_secondMidMiddlePathPose()),
-					move(paths.doubleFlowerPoses.middlePoses.secondMidMiddlePose_To_beforeFarFlowerIntakePose()),
-					launch(),
-					move(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose()),
-					launch(),
-					decidePath(
-						isFront,
-						paths.farFlowerPoses.afterFarFlowerIntakePose_To_frontLeavePose(),
-						paths.farFlowerPoses.afterFarFlowerIntakePose_To_backLeavePose()
-					)
-				),
-				sequential(
-					move(paths.doubleFlowerPoses.afterCloseFlowerIntakePose_To_beforeFarFlowerIntakePose()),
-					launch(),
-					move(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose()),
-					launch(),
-					decidePath(
-						isFront,
-						paths.farFlowerPoses.afterFarFlowerIntakePose_To_frontLeavePose(),
-						paths.farFlowerPoses.afterFarFlowerIntakePose_To_backLeavePose()
-					)
-				)
-			)
+			move(paths.leavePoses.shootPose_To_frontLeavePose())
 		);
 	}
 

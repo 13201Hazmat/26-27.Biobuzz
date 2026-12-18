@@ -145,8 +145,8 @@ public class HazmatRobot implements NextRobot {
 
 	public Command init() {
 		return parallel(
-				intake.setRampUp(),
-				launcher.closeGate()
+			intake.setRampUp(),
+			launcher.closeGate()
 		);
 	}
 
@@ -156,18 +156,17 @@ public class HazmatRobot implements NextRobot {
 	}
 	public Command launch() {
 		return sequential(
-				instant(() -> isLaunching = true),
-				launcher.openGate(),
-				waitMs(250),
-				transfer.setForward(),
-				intake.setForward(),
-				waitMs(1500),
-				launcher.closeGate(),
-				instant(() -> {
-							isLaunching = false;
-							transfer.getTransferSensing().getStoredBalls().clear();
-						}
-				)
+			instant(() -> isLaunching = true),
+			launcher.openGate(),
+			waitMs(250),
+			transfer.setForward(),
+			intake.setForward(),
+			waitMs(1500),
+			launcher.closeGate(),
+			instant(() -> {
+				isLaunching = false;
+			}
+			)
 		).raceWith(onInterrupt(() -> {
 			isLaunching = false;
 		}));
@@ -182,70 +181,71 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public void updateStates() {
-		if (isLaunching || launcher.isPowerMode())
+		if (isLaunching)
 			return;
 
-		switch (transfer.getTransferSensingState()) {
-			case EMPTY :
-				launcher.setIdle();
-				setIntakeAndTransfer(true);
-				break;
-			case FILLING :
-				setIntakeAndTransfer(true);
-				break;
-			case LOADED :
-				launcher.autoSetVelocity(getPose());
-				if (!isTransferManual) {
-					intake.forward();
-					transfer.off();
-				}
-				break;
-			case FULL :
-				launcher.autoSetVelocity(getPose());
-				setIntakeAndTransfer(false);
-				break;
+		int count = transfer.getCount();
+
+		if (count >= 4) {
+			launcher.autoSetVelocity(getPose());
+			setIntakeAndTransfer(3);
+		} else if (count >= 2) {
+			launcher.autoSetVelocity(getPose());
+			setIntakeAndTransfer(2);
+		} else {
+			launcher.setIdle();
+			setIntakeAndTransfer(1);
 		}
 	}
 
 	public Command quickReverse() {
 		return sequential(
-				instant(() -> isTransferManual = true),
-				intake.setReverse(),
-				waitMs(500),
-				instant(() -> isTransferManual = false),
-				intake.setForward()
+			instant(() -> isTransferManual = true),
+			intake.setReverse(),
+			waitMs(500),
+			instant(() -> isTransferManual = false),
+			intake.setForward()
 		);
 	}
 
-	private void setIntakeAndTransfer(boolean on) {
+	private void setIntakeAndTransfer(int state) {
 		if (isTransferManual)
 			return;
 
-		if (on) {
-			intake.forward();
-			transfer.forward();
-		} else {
-			intake.off();
-			transfer.off();
+		switch (state) {
+			case 1:
+				intake.forward();
+				transfer.forward();
+				break;
+
+			case 2:
+				intake.forward();
+				transfer.off();
+				break;
+
+			case 3:
+				intake.off();
+				transfer.off();
+				break;
 		}
 	}
 
 	public void startFieldCentricDrive(Gamepad gamepad) {
 		DrivePowers powers = ManualDrive.fieldCentric(
-				-gamepad.left_stick_y,
-				gamepad.left_stick_x,
-				gamepad.right_stick_x,
-				follower.pose().heading()
+			-gamepad.left_stick_y,
+			gamepad.left_stick_x,
+			gamepad.right_stick_x,
+			follower.pose().heading()
 		);
 		ManualDrive.driveOrHold(getFollower(), powers);
 	}
 
 	public void startRobotCentricDrive(Gamepad gamepad) {
 		ManualDrive.driveOrHold(
-				getFollower(),
-				-gamepad.left_stick_y,
-				gamepad.left_stick_x,
-				gamepad.right_stick_x
+			getFollower(),
+			-gamepad.left_stick_y,
+			gamepad.left_stick_x,
+			gamepad.right_stick_x
 		);
 	}
 

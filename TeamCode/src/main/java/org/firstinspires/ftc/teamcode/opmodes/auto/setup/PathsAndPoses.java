@@ -69,6 +69,10 @@ public class PathsAndPoses {
 			return Paths.curve(cp.gardenIntakePose, shootControl, shootPose).linear(cp.gardenIntakePose, shootPose);
 		}
 
+		public final Path shootPose_To_beforeFarFlowerPose() {
+			return Paths.line(shootPose, cp.beforeFarFlowerIntakePose).constant(shootPose);
+		}
+
 		public final Path shootPose_To_frontLeavePose() {
 			return Paths.line(shootPose, cp.frontLeavePose).linear(shootPose, cp.frontLeavePose);
 		}
@@ -85,12 +89,12 @@ public class PathsAndPoses {
 		}
 		public final Path midPose_To_frontLeavePose() {
 			return Paths.curve(cp.gardenIntakePose, control, cp.frontLeavePose).linear(
-					cp.gardenIntakePose, cp.frontLeavePose
+				cp.gardenIntakePose, cp.frontLeavePose
 			);
 		}
 		public final Path midPose_To_backLeavePose() {
 			return Paths.curve(cp.gardenIntakePose, control, cp.backLeavePose).linear(
-					cp.gardenIntakePose, cp.backLeavePose
+				cp.gardenIntakePose, cp.backLeavePose
 			);
 		}
 
@@ -102,7 +106,7 @@ public class PathsAndPoses {
 
 			public final Path midPose_To_midLeavePose() {
 				return Paths.curve(cp.gardenIntakePose, middleControl, midLeavePose).linear(
-						cp.gardenIntakePose, midLeavePose
+					cp.gardenIntakePose, midLeavePose
 				);
 			}
 			public final Path midLeavePose_To_frontLeavePose() {
@@ -123,19 +127,19 @@ public class PathsAndPoses {
 
 		public Path beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose() {
 			return Paths.line(cp.beforeCloseFlowerIntakePose, cp.afterCloseFlowerIntakePose).constant(
-					cp.afterCloseFlowerIntakePose
+				cp.afterCloseFlowerIntakePose
 			);
 		}
 
 		public Path afterCloseFlowerIntakePose_To_frontLeavePose() {
 			return Paths.curve(cp.afterCloseFlowerIntakePose, leaveControlPoint, cp.frontLeavePose).linear(
-					cp.afterCloseFlowerIntakePose, cp.frontLeavePose
+				cp.afterCloseFlowerIntakePose, cp.frontLeavePose
 			);
 		}
 
 		public Path afterCloseFlowerIntakePose_To_backLeavePose() {
 			return Paths.curve(cp.afterCloseFlowerIntakePose, leaveControlPoint, cp.backLeavePose).linear(
-					cp.afterCloseFlowerIntakePose, cp.backLeavePose
+				cp.afterCloseFlowerIntakePose, cp.backLeavePose
 			);
 		}
 
@@ -147,25 +151,25 @@ public class PathsAndPoses {
 
 			public Path afterCloseFlowerIntakePose_To_midMiddlePathPose() {
 				return Paths.curve(cp.afterCloseFlowerIntakePose, firstControl, midMiddlePathPose).linear(
-						cp.afterCloseFlowerIntakePose, midMiddlePathPose
+					cp.afterCloseFlowerIntakePose, midMiddlePathPose
 				);
 			}
 
 			public Path midMiddlePathPose_To_secondMidMiddlePathPose() {
 				return Paths.line(midMiddlePathPose, secondMidMiddlePathPose).linear(
-						midMiddlePathPose, secondMidMiddlePathPose
+					midMiddlePathPose, secondMidMiddlePathPose
 				);
 			}
 
 			public Path secondMidMiddlePathPose_To_frontLeavePose() {
 				return Paths.curve(secondMidMiddlePathPose, secondControl, cp.frontLeavePose).linear(
-						secondMidMiddlePathPose, cp.frontLeavePose
+					secondMidMiddlePathPose, cp.frontLeavePose
 				);
 			}
 
 			public Path secondMidMiddlePathPose_To_backLeavePose() {
 				return Paths.curve(secondMidMiddlePathPose, secondControl, cp.backLeavePose).linear(
-						secondMidMiddlePathPose, cp.backLeavePose
+					secondMidMiddlePathPose, cp.backLeavePose
 				);
 			}
 		}
@@ -180,31 +184,31 @@ public class PathsAndPoses {
 
 		public Path gardenIntakePose_To_midPose() {
 			return Paths.curve(cp.gardenIntakePose, firstControl, midPose).linear(
-					cp.gardenIntakePose, midPose
+				cp.gardenIntakePose, midPose
 			);
 		}
 
 		public Path midPose_To_beforeFarFlowerIntakePose() {
 			return Paths.curve(midPose, secondControl, cp.beforeFarFlowerIntakePose).constant(
-					cp.beforeFarFlowerIntakePose
+				cp.beforeFarFlowerIntakePose
 			);
 		}
 
 		public Path beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose() {
 			return Paths.line(cp.beforeFarFlowerIntakePose, cp.afterFarFlowerIntakePose).constant(
-					cp.afterFarFlowerIntakePose
+				cp.afterFarFlowerIntakePose
 			);
 		}
 
 		public Path afterFarFlowerIntakePose_To_frontLeavePose() {
 			return Paths.line(cp.afterFarFlowerIntakePose, cp.frontLeavePose).linear(
-					cp.afterFarFlowerIntakePose, cp.frontLeavePose
+				cp.afterFarFlowerIntakePose, cp.frontLeavePose
 			);
 		}
 
 		public Path afterFarFlowerIntakePose_To_backLeavePose() {
 			return Paths.line(cp.afterFarFlowerIntakePose, cp.backLeavePose).linear(
-					cp.afterFarFlowerIntakePose, cp.backLeavePose
+				cp.afterFarFlowerIntakePose, cp.backLeavePose
 			);
 		}
 
@@ -214,13 +218,13 @@ public class PathsAndPoses {
 			private final Pose secondControl = factory.of(65.8009, 86.7661, 0);
 			public Path gardenIntakePose_To_midMiddlePose() {
 				return Paths.curve(cp.gardenIntakePose, firstControl, midMiddlePose).linear(
-						cp.gardenIntakePose, midMiddlePose
+					cp.gardenIntakePose, midMiddlePose
 				);
 			}
 
 			public Path midMiddlePose_To_beforeFarFlowerIntakePose() {
 				return Paths.curve(midMiddlePose, secondControl, cp.beforeFarFlowerIntakePose).constant(
-						cp.beforeFarFlowerIntakePose
+					cp.beforeFarFlowerIntakePose
 				);
 			}
 		}
@@ -233,13 +237,13 @@ public class PathsAndPoses {
 		public final Pose control = factory.of(23.1, 118.99, 90);
 		public Path afterCloseFlowerIntakePose_To_beforeFarFlowerIntakePose() {
 			return Paths.curve(cp.afterCloseFlowerIntakePose, control, cp.beforeFarFlowerIntakePose).linear(
-					cp.afterCloseFlowerIntakePose, cp.beforeFarFlowerIntakePose
+				cp.afterCloseFlowerIntakePose, cp.beforeFarFlowerIntakePose
 			);
 		}
 		public class DoubleFlowerAutoMiddlePoses {
 			public Path secondMidMiddlePose_To_beforeFarFlowerIntakePose() {
 				return Paths.line(
-						closeFlowerPoses.middlePoses.secondMidMiddlePathPose, cp.beforeFarFlowerIntakePose
+					closeFlowerPoses.middlePoses.secondMidMiddlePathPose, cp.beforeFarFlowerIntakePose
 				).linear(closeFlowerPoses.middlePoses.secondMidMiddlePathPose, cp.beforeFarFlowerIntakePose);
 			}
 		}

@@ -34,10 +34,7 @@ public class RandomEngAuto extends NextOpMode {
 		Pose start = new Pose(62.0, 9.5, 0);
 
 		robot.getFollower().setPose(start);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
+		robot.getTransfer().setCount(4);
 		runnables.randomEngineerAuto().schedule();
 	}
 
