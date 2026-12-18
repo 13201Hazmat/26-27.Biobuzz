@@ -20,8 +20,6 @@ public class TurretMover extends NextOpMode {
 	public TurretMover(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
-
-		robot.getFollower();
 	}
 
 	public Command moveTurret() {

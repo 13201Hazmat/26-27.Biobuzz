@@ -258,7 +258,7 @@ public class HazmatRobot implements NextRobot {
 		ManualDrive.driveOrHold(
 			getFollower(),
 			-gamepad.left_stick_y,
-			gamepad.left_stick_x,
+			-gamepad.left_stick_x,
 			-gamepad.right_stick_x
 		);
 	}

@@ -25,8 +25,6 @@ public class BasicFrontAuto extends NextOpMode {
 		Alliance.currentAlliance = Alliance.RED;
 		this.runnables = new Runnables(robot);
 		this.startingPose = runnables.paths.cp.startingPose;
-
-		robot.getFollower();
 	}
 
 	@Override

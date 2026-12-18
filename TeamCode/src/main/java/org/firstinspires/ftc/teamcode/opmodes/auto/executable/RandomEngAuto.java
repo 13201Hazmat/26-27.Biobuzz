@@ -27,8 +27,6 @@ public class RandomEngAuto extends NextOpMode {
 
 		Alliance.currentAlliance = Alliance.RED;
 		this.runnables = new Runnables(robot);
-
-		robot.getFollower();
 	}
 
 	@Override

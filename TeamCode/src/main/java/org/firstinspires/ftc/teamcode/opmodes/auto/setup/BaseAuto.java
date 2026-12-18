@@ -26,8 +26,6 @@ public class BaseAuto extends NextOpMode {
 
 		this.runnables = new Runnables(robot);
 		this.startingPose = runnables.paths.cp.startingPose;
-
-		robot.getFollower();
 	}
 
 	public void setAutoCommand(Command command) {

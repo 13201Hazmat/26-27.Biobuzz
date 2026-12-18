@@ -25,8 +25,6 @@ public class FarGardenFrontAuto extends NextOpMode {
 		Alliance.currentAlliance = Alliance.RED;
 		this.runnables = new Runnables(robot);
 		this.startingPose = runnables.paths.cp.startingPose;
-
-		robot.getFollower();
 	}
 
 	@Override
