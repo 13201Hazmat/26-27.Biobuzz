@@ -15,6 +15,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
 import java.util.function.BooleanSupplier;
@@ -49,6 +50,14 @@ public class Runnables {
 		);
 	}
 
+	public Command slowIntake(Path path) {
+		return sequential(
+				instant(() -> Constants.foresightConfig.maxAchievableForwardVelocity.set(10.0)),
+				robot.moveToPoint(path),
+				instant(() -> Constants.foresightConfig.maxAchievableForwardVelocity.set(75.29))
+		);
+	}
+
 	/* FRONT AUTOS (We are shooting first) */
 
 	public Command randomEngineerAuto() {
@@ -67,7 +76,7 @@ public class Runnables {
 	public Command launch() {
 		return sequential(
 			waitUntil(() -> robot.getLauncher().isReady()).raceWith(waitMs(1000)),
-			robot.launch(),
+			parallel(robot.getIntake().setForward(), robot.launch()),
 			waitMs(100)
 		);
 	}
@@ -104,9 +113,10 @@ public class Runnables {
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
 			waitMs(1000),
+			parallel(robot.getIntake().setForward(), robot.getTransfer().setForward()),
 			launch(),
-			waitMs(2000),
-			intake(paths.cp.startingPose_To_gardenIntakePose()),
+			waitMs(500),
+			intake(paths.cp.startingPose_To_gardenIntakePose().with(Constants.foresightConfig.maxPathSpeed.at(0.4))),
 			waitMs(1000),
 			conditional(
 				goThroughMiddle,
@@ -122,7 +132,7 @@ public class Runnables {
 				// if false dont go through middle
 				sequential(
 					move(paths.leavePoses.gardenIntakePose_To_shootPose()),
-					instant(() -> robot.getTurret().setTurretAngle(10)),
+					instant(() -> robot.getTurret().setTurretAngle(200)),
 					launch(),
 					decidePath(
 						isFront,

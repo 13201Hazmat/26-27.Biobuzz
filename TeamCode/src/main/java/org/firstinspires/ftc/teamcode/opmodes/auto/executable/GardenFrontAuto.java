@@ -13,7 +13,6 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Garden Auto")
-@Disabled
 public class GardenFrontAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;
@@ -23,7 +22,7 @@ public class GardenFrontAuto extends NextOpMode {
 		this.robot = robot;
 
 		robot.getTurret().setAutoAim(false);
-
+		robot.getFollower();
 		Alliance.currentAlliance = Alliance.RED;
 		this.runnables = new Runnables(robot);
 		this.startingPose = runnables.paths.cp.startingPose;

@@ -23,7 +23,7 @@ public class TurretMover extends NextOpMode {
 	}
 
 	public Command moveTurret() {
-		return instant(() -> robot.getTurret().setTurretAngle(242));
+		return instant(() -> robot.getTurret().setTurretAngle(0));
 	}
 
 	@Override

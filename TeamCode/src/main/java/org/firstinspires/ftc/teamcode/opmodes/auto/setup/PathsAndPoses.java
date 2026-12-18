@@ -37,7 +37,7 @@ public class PathsAndPoses {
 
 	public class CommonPoints {
 		public final Pose startingPose = factory.of(30.43, 7.48, 180);
-		public final Pose gardenIntakePose = factory.of(8.62, 8.62, 180);
+		public final Pose gardenIntakePose = factory.of(8.62, 7.48, 180);
 		public final Pose frontLeavePose = factory.of(11.92, 120.23, 0);
 		public final Pose backLeavePose = factory.of(7, 94.95, 0);
 		public final Pose beforeCloseFlowerIntakePose = factory.of(20.03, 46.64, 180);
