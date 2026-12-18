@@ -48,7 +48,5 @@ public class Config {
 	public static NextLynxModule launcherBeamBreakModule = RobotController.controlHub();
 	public static int launcherBeamBreakPort = 5;
 
-	public static String intakeColorSensorName = "intakeColorSensor";
-
 	public static final String arducamName = "Webcam 1";
 }
