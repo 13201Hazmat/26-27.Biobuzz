@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.opmodes.auto.executable;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
-import org.firstinspires.ftc.teamcode.data.BallType;
 import org.firstinspires.ftc.teamcode.data.PoseStorage;
 import org.firstinspires.ftc.teamcode.opmodes.auto.setup.Runnables;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
@@ -11,12 +10,12 @@ import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
-@NextAutonomous(name = "Far Garden Auto")
-public class FarGardenFrontAuto extends NextOpMode {
+@NextAutonomous(name = "Max No Flower Auto")
+public class MaxNoFlowerAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;
 	protected Pose startingPose;
-	public FarGardenFrontAuto(HazmatRobot robot) {
+	public MaxNoFlowerAuto(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
 

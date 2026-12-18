@@ -56,6 +56,10 @@ public class Runnables {
 		return intake(path.with(Constants.foresightConfig.maxPathSpeed.at(speed)));
 	}
 
+	public Command flowerIntakeAtSpeed(Path path, double speed) {
+		return parallel(intake(path.with(Constants.foresightConfig.maxPathSpeed.at(speed))), robot.getIntake().setRampDown());
+	}
+
 	/* FRONT AUTOS (We are shooting first) */
 
 	public Command randomEngineerAuto() {
@@ -127,6 +131,9 @@ public class Runnables {
 	}
 
 	public Command doubleFlowerAuto() {
+		final Pose fristControl = new Pose(7.41, 81.37);
+		final Path far_To_Close = Paths.curve(paths.cp.afterFarFlowerIntakePose, fristControl, paths.cp.beforeCloseFlowerIntakePose);
+		final Path close_To_Far = Paths.curve(paths.cp.afterCloseFlowerIntakePose, fristControl, paths.cp.beforeFarFlowerIntakePose);
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
 			waitMs(1000),
@@ -139,7 +146,13 @@ public class Runnables {
 			move(paths.leavePoses.gardenIntakePose_To_shootPose()),
 			instant(() -> robot.getTurret().setTurretAngle(200)),
 			launch(),
-			move(paths.leavePoses.shootPose_To_frontLeavePose())
+			move(paths.leavePoses.shootPose_To_beforeFarFlowerPose()),
+			flowerIntakeAtSpeed(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose(), 0.4),
+			launch(),
+			move(far_To_Close),
+			flowerIntakeAtSpeed(paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose(), 0.4),
+			move(close_To_Far),
+			launch()
 		);
 	}
 
