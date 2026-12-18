@@ -39,19 +39,19 @@ import dev.nextftc.robot.opmode.NextUtility;
 public class HazmatRobot implements NextRobot {
 
 	private Follower follower;
-	private Intake intake;
+	private final Intake intake;
 	private final Transfer transfer;
 	private Turret turret;
 	private final Launcher launcher;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
-
 	private boolean debugEnabled = false;
 
 	private NextOpMode activeOpMode = null;
 	private PoseFactory f = PoseFactory.degrees();
-	public final Pose hpCorner = f.of(7.9, 132, -90);
+	public final Pose blueHpCorner = f.of(133.432, 7.569, 90);
+	public final Pose rightHpCorner = f.of(7.9, 132, -90);
 
 	@Nullable
 	public NextOpMode getActiveOpMode() {
@@ -63,6 +63,10 @@ public class HazmatRobot implements NextRobot {
 			offAll();
 		}
 		this.activeOpMode = activeOpMode;
+	}
+
+	public Alliance getAlliance() {
+		return Alliance.currentAlliance;
 	}
 
 	public HazmatRobot() {
@@ -108,7 +112,9 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public void setPose(Pose pose) {
-		getFollower().setPose(pose);
+		if (pose != null) {
+			getFollower().setPose(pose);
+		}
 	}
 
 	@NonNull
@@ -132,14 +138,28 @@ public class HazmatRobot implements NextRobot {
 		return activeOpMode != null && activeOpMode.getClass().isAnnotationPresent(NextUtility.class);
 	}
 
-	public void relocalize() {
-		setPose(hpCorner);
+	public void relocalize(Alliance a) {
+		if (a == Alliance.RED) {
+			setPose(rightHpCorner);
+		}
+		if (a == Alliance.BLUE) {
+			setPose(blueHpCorner);
+		}
 	}
-	public void setTargetPose(Pose current) {
-		if (current.y() > 70.5) {
-			TurretPoses.targetPose = TurretPoses.farHive;
-		} else {
-			TurretPoses.targetPose = TurretPoses.audienceHive;
+	public void setTargetPose(Alliance a, Pose current) {
+		if (a == Alliance.RED) {
+			if (current.y() > 70.5) {
+				TurretPoses.targetPose = TurretPoses.redFarHive;
+			} else {
+				TurretPoses.targetPose = TurretPoses.redAudienceHive;
+			}
+		}
+		if (a == Alliance.BLUE) {
+			if (current.y() > 70.5) {
+				TurretPoses.targetPose = TurretPoses.blueFarHive;
+			} else {
+				TurretPoses.targetPose = TurretPoses.blueAudienceHive;
+			}
 		}
 	}
 
@@ -174,6 +194,10 @@ public class HazmatRobot implements NextRobot {
 		// .unless(() -> transfer.getTransferSensing().getStoredBalls().isEmpty());
 	}
 
+	// public Command relocalize() {
+	// return instant(() -> setPose(getArducam().getPedroPose()));
+	// }
+
 	public void debugAll() {
 		transfer.debug();
 		intake.debug();
@@ -207,16 +231,6 @@ public class HazmatRobot implements NextRobot {
 		}
 	}
 
-	public Command quickReverse() {
-		return sequential(
-			instant(() -> isTransferManual = true),
-			intake.setReverse(),
-			waitMs(500),
-			instant(() -> isTransferManual = false),
-			intake.setForward()
-		);
-	}
-
 	private void setIntakeAndTransfer(boolean on) {
 		if (isTransferManual)
 			return;
@@ -244,14 +258,14 @@ public class HazmatRobot implements NextRobot {
 		ManualDrive.driveOrHold(
 			getFollower(),
 			-gamepad.left_stick_y,
-			gamepad.left_stick_x,
-			gamepad.right_stick_x
+			-gamepad.left_stick_x,
+			-gamepad.right_stick_x
 		);
 	}
 
 	@Override
 	public void periodic() {
-		setTargetPose(getPose());
+		setTargetPose(getAlliance(), getPose());
 
 		if (!isUtilityOpMode()) {
 			updateStates();
@@ -265,6 +279,6 @@ public class HazmatRobot implements NextRobot {
 			debugAll();
 		}
 
-		getFollower().update();
+		follower.update();
 	}
 }
