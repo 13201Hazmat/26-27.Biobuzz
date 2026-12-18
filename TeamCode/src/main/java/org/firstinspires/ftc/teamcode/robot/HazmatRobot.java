@@ -169,6 +169,7 @@ public class HazmatRobot implements NextRobot {
 			)
 		).raceWith(onInterrupt(() -> {
 			isLaunching = false;
+			transfer.setCount(0);
 		}));
 		// .unless(() -> transfer.getTransferSensing().getStoredBalls().isEmpty());
 	}
@@ -188,6 +189,7 @@ public class HazmatRobot implements NextRobot {
 
 		if (count >= 4) {
 			launcher.autoSetVelocity(getPose());
+			setIntakeAndTransfer(3);
 			setIntakeAndTransfer(3);
 		} else if (count >= 2) {
 			launcher.autoSetVelocity(getPose());
@@ -241,12 +243,7 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public void startRobotCentricDrive(Gamepad gamepad) {
-		ManualDrive.driveOrHold(
-			getFollower(),
-			-gamepad.left_stick_y,
-			gamepad.left_stick_x,
-			gamepad.right_stick_x
-		);
+		follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
 	}
 
 	@Override
