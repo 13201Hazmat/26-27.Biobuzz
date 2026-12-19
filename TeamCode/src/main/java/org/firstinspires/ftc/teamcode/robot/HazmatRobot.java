@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
+import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
@@ -43,6 +44,7 @@ public class HazmatRobot implements NextRobot {
 	private final Transfer transfer;
 	private Turret turret;
 	private final Launcher launcher;
+	private final Drivetrain drivetrain;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
@@ -70,6 +72,7 @@ public class HazmatRobot implements NextRobot {
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
+		drivetrain = new Drivetrain();
 	}
 
 	public Intake getIntake() {
@@ -86,6 +89,10 @@ public class HazmatRobot implements NextRobot {
 
 	public Launcher getLauncher() {
 		return launcher;
+	}
+
+	public Drivetrain getDrivetrain() {
+		return drivetrain;
 	}
 
 	public Follower getFollower() {
@@ -114,7 +121,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, launcher, turret);
+		return Set.of(intake, transfer, launcher, turret, drivetrain);
 	}
 
 	public void toggleManualTransfer() {
