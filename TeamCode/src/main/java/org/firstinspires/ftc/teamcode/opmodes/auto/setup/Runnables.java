@@ -57,7 +57,12 @@ public class Runnables {
 	}
 
 	public Command flowerIntakeAtSpeed(Path path, double speed) {
-		return parallel(intake(path.with(Constants.foresightConfig.maxPathSpeed.at(speed))), robot.getIntake().setRampDown());
+		return sequential(
+					robot.getIntake().setRampDown(),
+				waitMs(50),
+				intake(
+					path.with(Constants.foresightConfig.maxPathSpeed.at(speed)))
+		);
 	}
 
 	/* FRONT AUTOS (We are shooting first) */
@@ -132,27 +137,46 @@ public class Runnables {
 
 	public Command doubleFlowerAuto() {
 		final Pose fristControl = new Pose(7.41, 81.37);
-		final Path far_To_Close = Paths.curve(paths.cp.afterFarFlowerIntakePose, fristControl, paths.cp.beforeCloseFlowerIntakePose);
-		final Path close_To_Far = Paths.curve(paths.cp.afterCloseFlowerIntakePose, fristControl, paths.cp.beforeFarFlowerIntakePose);
+		final Pose secondControl = new Pose(28.77, 62.97);
+
+		final Path far_To_Close = Paths.curve(
+			paths.cp.afterFarFlowerIntakePose, fristControl, paths.cp.beforeCloseFlowerIntakePose
+		).linear(paths.cp.afterFarFlowerIntakePose, paths.cp.beforeCloseFlowerIntakePose);
+		final Path close_To_Far = Paths.curve(
+			paths.cp.afterCloseFlowerIntakePose, secondControl, paths.cp.beforeFarFlowerIntakePose
+		).linear(paths.cp.afterCloseFlowerIntakePose, paths.cp.beforeFarFlowerIntakePose);
+
+		final Path park = Paths.line(paths.cp.beforeFarFlowerIntakePose, paths.cp.frontLeavePose).linear(paths.cp.beforeFarFlowerIntakePose, paths.cp.frontLeavePose);
+
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
-			waitMs(1000),
+			waitMs(200),
 			parallel(robot.getIntake().setForward(), robot.getTransfer().setForward()),
 			launch(),
 			waitMs(500),
 			intakeAtSpeed(paths.cp.startingPose_To_gardenIntakePose(), 0.4),
-			waitMs(1000),
-			// TODO WE ARE RUNNING THIS
-			move(paths.leavePoses.gardenIntakePose_To_shootPose()),
-			instant(() -> robot.getTurret().setTurretAngle(200)),
+			waitMs(500),
+			parallel(
+				move(paths.leavePoses.gardenIntakePose_To_shootPose()),
+				instant(() -> robot.getTurret().setTurretAngle(210))
+			),
 			launch(),
-			move(paths.leavePoses.shootPose_To_beforeFarFlowerPose()),
+			parallel(
+				move(paths.leavePoses.shootPose_To_beforeFarFlowerPose()),
+				instant(() -> robot.getTurret().setTurretAngle(200))
+			),
 			flowerIntakeAtSpeed(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose(), 0.4),
 			launch(),
-			move(far_To_Close),
-			flowerIntakeAtSpeed(paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose(), 0.4),
+			parallel(
+					move(far_To_Close),
+					robot.getIntake().setRampUp()
+			),
+			flowerIntakeAtSpeed(
+				paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose(), 0.4
+			),
 			move(close_To_Far),
-			launch()
+			launch(),
+				move(park)
 		);
 	}
 

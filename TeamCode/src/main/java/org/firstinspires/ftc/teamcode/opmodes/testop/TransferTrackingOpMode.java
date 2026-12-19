@@ -32,7 +32,8 @@ public class TransferTrackingOpMode extends NextOpMode {
 
 	@Override
 	public void periodic() {
-//		telemetry.addData("BEAM BREAK", robot.getTransfer().getTransferSensing().getIntakeBeamBreak().debug());
+		// telemetry.addData("BEAM BREAK",
+		// robot.getTransfer().getTransferSensing().getIntakeBeamBreak().debug());
 		telemetry.update();
 	}
 }

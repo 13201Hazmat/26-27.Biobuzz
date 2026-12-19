@@ -34,12 +34,12 @@ public class PathsAndPoses {
 	public class CommonPoints {
 		public final Pose startingPose = factory.of(30.43, 7.48, 180);
 		public final Pose gardenIntakePose = factory.of(8.62, 7.48, 180);
-		public final Pose frontLeavePose = factory.of(11.92, 120.23, 0);
-		public final Pose backLeavePose = factory.of(7, 94.95, 0);
+		public final Pose frontLeavePose = factory.of(7.5, 120.23, 0);
+		public final Pose backLeavePose = factory.of(8.0, 94.95, 0);
 		public final Pose beforeCloseFlowerIntakePose = factory.of(20.03, 46.64, 180);
-		public final Pose afterCloseFlowerIntakePose = factory.of(10.17, 46.64, 180);
-		public final Pose beforeFarFlowerIntakePose = factory.of(47.16, 123, 90);
-		public final Pose afterFarFlowerIntakePose = factory.of(47.16, 129, 90);
+		public final Pose afterCloseFlowerIntakePose = factory.of(11.5, 46.64, 180);
+		public final Pose beforeFarFlowerIntakePose = factory.of(43, 117, 90);
+		public final Pose afterFarFlowerIntakePose = factory.of(43, 125.3, 90);
 		public final Path startingPose_To_gardenIntakePose() {
 			return Paths.line(startingPose, gardenIntakePose).constant(startingPose);
 		}
@@ -63,7 +63,7 @@ public class PathsAndPoses {
 		public final Pose control = factory.of(25.96, 56.11, 180);
 
 		public final Pose shootControl = factory.of(34.54, 76.12, 0);
-		public final Pose shootPose = factory.of(35.75, 124.2, 90);
+		public final Pose shootPose = factory.of(35.75, 116, 90);
 
 		public final Path gardenIntakePose_To_shootPose() {
 			return Paths.curve(cp.gardenIntakePose, shootControl, shootPose).linear(cp.gardenIntakePose, shootPose);
