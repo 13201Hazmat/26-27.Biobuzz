@@ -42,12 +42,11 @@ public class MaxedAuto extends NextOpMode {
 
 	@Override
 	public void disabledPeriodic() {
-		robot.farInit().schedule();
+		robot.init().schedule();
 	}
 
 	@Override
 	public void periodic() {
-		robot.getFollower().update();
 		telemetry.addData("POSE", robot.getFollower().pose());
 		telemetry.addData("ALLIANCE", Alliance.currentAlliance);
 		telemetry.update();
@@ -57,5 +56,6 @@ public class MaxedAuto extends NextOpMode {
 	public void end() {
 		PoseStorage.save(robot.getFollower().pose());
 		Scheduler.cancel(auto);
+		robot.getFollower().stop();
 	}
 }

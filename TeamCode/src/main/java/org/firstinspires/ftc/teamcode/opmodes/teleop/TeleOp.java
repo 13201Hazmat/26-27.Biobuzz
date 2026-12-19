@@ -21,6 +21,7 @@ public class TeleOp extends NextOpMode {
 
 		robot.setActiveOpMode(this);
 
+		robot.getTurret().setAutoAim(true);
 		Trigger.Companion.getDefaultEventLoop().clear();
 	}
 
