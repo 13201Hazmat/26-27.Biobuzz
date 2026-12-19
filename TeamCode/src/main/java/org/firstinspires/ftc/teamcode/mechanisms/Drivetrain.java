@@ -25,10 +25,10 @@ public class Drivetrain implements Mechanism {
 		backLeft.setDirection(NextMotor.Direction.REVERSE);
 		backRight.setDirection(NextMotor.Direction.FORWARD);
 
-//		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
-//		backLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
-//		frontRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
-//		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		backLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		frontRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
 	}
 
 	public void debug() {
