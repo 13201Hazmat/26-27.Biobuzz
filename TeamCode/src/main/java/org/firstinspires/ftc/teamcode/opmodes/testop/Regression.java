@@ -53,7 +53,6 @@ public class Regression extends NextOpMode {
 			gamepad1.right_stick_x,
 			robot.getFollower().pose().heading()
 		);
-		ManualDrive.driveOrHold(robot.getFollower(), powers);
 
 		robot.getLauncher().PID();
 		telemetry.addData("Target RPM", robot.getLauncher().getTargetVelocity());

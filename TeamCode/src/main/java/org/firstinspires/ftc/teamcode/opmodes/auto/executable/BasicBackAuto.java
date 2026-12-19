@@ -15,6 +15,7 @@ import dev.nextftc.robot.opmode.NextAutonomous;
 import dev.nextftc.robot.opmode.NextOpMode;
 
 @NextAutonomous(name = "Back Auto")
+@Disabled
 public class BasicBackAuto extends NextOpMode {
 	protected final HazmatRobot robot;
 	protected Runnables runnables;
@@ -27,17 +28,12 @@ public class BasicBackAuto extends NextOpMode {
 
 		Alliance.currentAlliance = Alliance.RED;
 		this.runnables = new Runnables(robot);
-
-		robot.getFollower();
 	}
 
 	@Override
 	public void start() {
 		robot.getFollower().setPose(runnables.paths.backLeaveAutoPoses.start);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
-		robot.getTransfer().getTransferSensing().getStoredBalls().add(BallType.POLLEN);
+		robot.getTransfer().setCount(4);
 		runnables.backLeaveAuto(() -> true).schedule();
 	}
 

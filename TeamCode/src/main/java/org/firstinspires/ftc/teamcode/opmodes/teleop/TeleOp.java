@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import com.pedropathing.ivy.Scheduler;
+
 import org.firstinspires.ftc.teamcode.data.PoseStorage;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
@@ -19,18 +21,18 @@ public class TeleOp extends NextOpMode {
 
 		robot.setActiveOpMode(this);
 
+		robot.getTurret().setAutoAim(true);
 		Trigger.Companion.getDefaultEventLoop().clear();
-
-		robot.setPose(PoseStorage.get());
 	}
 
 	@Override
 	public void disabledPeriodic() {
-		robot.getFollower();
+		robot.setPose(PoseStorage.get());
 	}
 
 	@Override
 	public void start() {
+		Scheduler.reset();
 		robot.init().schedule();
 		gp1();
 		gp2();
@@ -38,6 +40,8 @@ public class TeleOp extends NextOpMode {
 
 	private void gp1() {
 		CommandGamepad gp1 = new CommandGamepad(gamepad1);
+
+		robot.getDrivetrain().startDrive(gamepad1);
 
 		gp1.rightBumper().onTrue(robot.quickReverse());
 		gp1.leftStickButton().onTrue(instant(robot::toggleManualTransfer));
@@ -70,6 +74,5 @@ public class TeleOp extends NextOpMode {
 
 	@Override
 	public void periodic() {
-		robot.startRobotCentricDrive(gamepad1);
 	}
 }
