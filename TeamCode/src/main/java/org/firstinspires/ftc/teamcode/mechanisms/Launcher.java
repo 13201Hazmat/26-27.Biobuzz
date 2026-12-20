@@ -37,7 +37,7 @@ public class Launcher implements Mechanism {
 	private final double CLOSE_SPEED = 0.0;
 	private final double FAR_SPEED = 0.0;
 
-	private final double OPEN_POS = 0.31;
+	private final double OPEN_POS = 0.37;
 	private final double CLOSE_POS = 0.02;
 	private final double BANG_THRESHOLD = 1000;
 	private final double BANG_POWER = 1.0;

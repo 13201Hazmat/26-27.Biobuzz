@@ -22,10 +22,11 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
 import org.firstinspires.ftc.teamcode.data.Calc;
+import org.firstinspires.ftc.teamcode.mechanisms.Drivetrain;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
-import org.firstinspires.ftc.teamcode.mechanisms.transfer.Transfer;
+import org.firstinspires.ftc.teamcode.mechanisms.Transfer;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.Set;
@@ -43,6 +44,7 @@ public class HazmatRobot implements NextRobot {
 	private final Transfer transfer;
 	private Turret turret;
 	private final Launcher launcher;
+	private final Drivetrain drivetrain;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
@@ -70,6 +72,7 @@ public class HazmatRobot implements NextRobot {
 		transfer = new Transfer();
 		launcher = new Launcher();
 		turret = new Turret();
+		drivetrain = new Drivetrain();
 	}
 
 	public Intake getIntake() {
@@ -86,6 +89,10 @@ public class HazmatRobot implements NextRobot {
 
 	public Launcher getLauncher() {
 		return launcher;
+	}
+
+	public Drivetrain getDrivetrain() {
+		return drivetrain;
 	}
 
 	public Follower getFollower() {
@@ -114,7 +121,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, launcher, turret);
+		return Set.of(intake, transfer, launcher, turret, drivetrain);
 	}
 
 	public void toggleManualTransfer() {
@@ -150,6 +157,15 @@ public class HazmatRobot implements NextRobot {
 		);
 	}
 
+	public Command farInit() {
+		return parallel(
+				intake.setRampUp(),
+				launcher.closeGate(),
+				instant(() -> turret.setTurretAngle(242))
+		);
+	}
+
+
 	public void offAll() {
 		intake.off();
 		transfer.off();
@@ -165,11 +181,11 @@ public class HazmatRobot implements NextRobot {
 			launcher.closeGate(),
 			instant(() -> {
 				isLaunching = false;
-				transfer.getTransferSensing().getStoredBalls().clear();
 			}
 			)
 		).raceWith(onInterrupt(() -> {
 			isLaunching = false;
+			transfer.setCount(0);
 		}));
 		// .unless(() -> transfer.getTransferSensing().getStoredBalls().isEmpty());
 	}
@@ -182,28 +198,21 @@ public class HazmatRobot implements NextRobot {
 	}
 
 	public void updateStates() {
-		if (isLaunching || launcher.isPowerMode())
+		if (isLaunching)
 			return;
 
-		switch (transfer.getTransferSensingState()) {
-			case EMPTY :
-				launcher.setIdle();
-				setIntakeAndTransfer(true);
-				break;
-			case FILLING :
-				setIntakeAndTransfer(true);
-				break;
-			case LOADED :
-				launcher.autoSetVelocity(getPose());
-				if (!isTransferManual) {
-					intake.forward();
-					transfer.off();
-				}
-				break;
-			case FULL :
-				launcher.autoSetVelocity(getPose());
-				setIntakeAndTransfer(false);
-				break;
+		int count = transfer.getCount();
+
+		if (count >= 4) {
+			launcher.autoSetVelocity(getPose());
+			setIntakeAndTransfer(3);
+			setIntakeAndTransfer(3);
+		} else if (count >= 2) {
+			launcher.autoSetVelocity(getPose());
+			setIntakeAndTransfer(2);
+		} else {
+			launcher.setIdle();
+			setIntakeAndTransfer(1);
 		}
 	}
 
@@ -217,36 +226,30 @@ public class HazmatRobot implements NextRobot {
 		);
 	}
 
-	private void setIntakeAndTransfer(boolean on) {
+	private void setIntakeAndTransfer(int state) {
 		if (isTransferManual)
 			return;
 
-		if (on) {
-			intake.forward();
-			transfer.forward();
-		} else {
-			intake.off();
-			transfer.off();
+		switch (state) {
+			case 1 :
+				intake.forward();
+				transfer.forward();
+				break;
+
+			case 2 :
+				intake.forward();
+				transfer.off();
+				break;
+
+			case 3 :
+				intake.off();
+				transfer.off();
+				break;
 		}
 	}
 
-	public void startFieldCentricDrive(Gamepad gamepad) {
-		DrivePowers powers = ManualDrive.fieldCentric(
-			-gamepad.left_stick_y,
-			gamepad.left_stick_x,
-			gamepad.right_stick_x,
-			follower.pose().heading()
-		);
-		ManualDrive.driveOrHold(getFollower(), powers);
-	}
-
 	public void startRobotCentricDrive(Gamepad gamepad) {
-		ManualDrive.driveOrHold(
-			getFollower(),
-			-gamepad.left_stick_y,
-			gamepad.left_stick_x,
-			-gamepad.right_stick_x
-		);
+		follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
 	}
 
 	@Override
