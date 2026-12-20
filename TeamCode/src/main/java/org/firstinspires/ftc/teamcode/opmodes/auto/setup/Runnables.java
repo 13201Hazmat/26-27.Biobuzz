@@ -153,9 +153,9 @@ public class Runnables {
 			waitMs(200),
 			parallel(robot.getIntake().setForward(), robot.getTransfer().setForward()),
 			launch(),
-			waitMs(500),
-			intakeAtSpeed(paths.cp.startingPose_To_gardenIntakePose(), 0.4),
-			waitMs(500),
+			waitMs(250),
+			intakeAtSpeed(paths.cp.startingPose_To_gardenIntakePose(), 0.45),
+			waitMs(250),
 			parallel(
 				move(paths.leavePoses.gardenIntakePose_To_shootPose()),
 				instant(() -> robot.getTurret().setTurretAngle(210))
@@ -163,13 +163,17 @@ public class Runnables {
 			launch(),
 			parallel(
 				move(paths.leavePoses.shootPose_To_beforeFarFlowerPose()),
+				robot.getIntake().setRampDown(),
 				instant(() -> robot.getTurret().setTurretAngle(200))
 			),
-			flowerIntakeAtSpeed(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose(), 0.4),
+			intakeAtSpeed(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose(), 0.6),
 			launch(),
 			parallel(
 					move(far_To_Close),
-					robot.getIntake().setRampUp()
+					sequential(
+						waitMs(1000),
+						robot.getIntake().setRampUp()
+					)
 			),
 			flowerIntakeAtSpeed(
 				paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose(), 0.4
