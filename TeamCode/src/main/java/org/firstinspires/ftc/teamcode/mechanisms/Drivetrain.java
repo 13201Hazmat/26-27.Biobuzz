@@ -28,7 +28,7 @@ public class Drivetrain implements Mechanism {
 		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
 		backLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
 		frontRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
-		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		backRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
 	}
 
 	public void debug() {
