@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.data.Alliance;
@@ -14,10 +14,10 @@ import dev.nextftc.telemetry.Telemetry;
 import dev.nextftc.robot.drive.DriveCommands;
 
 public class Drivetrain implements Mechanism {
-	public final NextMotor frontLeft = new NextMotor(Config.fl);
-	public final NextMotor frontRight = new NextMotor(Config.fR);
-	public final NextMotor backLeft = new NextMotor(Config.bL);
-	public final NextMotor backRight = new NextMotor(Config.bR);
+	public final NextMotor frontLeft = new NextMotor("frontLeft");
+	public final NextMotor frontRight = new NextMotor("frontRight");
+	public final NextMotor backLeft = new NextMotor("backLeft");
+	public final NextMotor backRight = new NextMotor("backRight");
 
 	public Drivetrain() {
 		frontLeft.setDirection(NextMotor.Direction.REVERSE);
@@ -25,6 +25,10 @@ public class Drivetrain implements Mechanism {
 		backLeft.setDirection(NextMotor.Direction.REVERSE);
 		backRight.setDirection(NextMotor.Direction.FORWARD);
 
+		frontLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		backLeft.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		frontRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
+		backRight.setZeroPowerBehavior(NextMotor.ZeroPowerBehavior.BRAKE);
 	}
 
 	public void debug() {
