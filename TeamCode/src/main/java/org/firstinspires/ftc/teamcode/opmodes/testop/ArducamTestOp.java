@@ -18,6 +18,10 @@ public class ArducamTestOp extends OpMode {
     public void loop() {
         aprilTagWebcam.update();
         telemetry.addData("Can See April Tag", aprilTagWebcam.canSeeTag());
+        telemetry.addData("Can see Red Scoring", aprilTagWebcam.canSeeRedScoring());
+        telemetry.addData("Can see Red Audience", aprilTagWebcam.canSeeRedAudience());
+        telemetry.addData("Can see Blue Scoring", aprilTagWebcam.canSeeBlueScoring());
+        telemetry.addData("Can see Blue Audience", aprilTagWebcam.canSeeBlueAudience());
         telemetry.addData("Relocalization Pose", aprilTagWebcam.getPedroPose());
         telemetry.update();
     }

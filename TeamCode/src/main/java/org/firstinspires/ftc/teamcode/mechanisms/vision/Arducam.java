@@ -71,17 +71,8 @@ public class Arducam implements Mechanism {
         return detections != null && !detections.isEmpty();
     }
 
-    // Red scoring: 30-33, blue scoring: 42-45
-    public boolean canSeeScoringTag() {
-        return canSeeTagInRanges(30, 33, 42, 45);
-    }
-
-    // Red audience: 34-37, blue audience: 38-41
-    public boolean canSeeAudienceTag() {
-        return canSeeTagInRanges(34, 37, 38, 41);
-    }
-
-    private boolean canSeeTagInRanges(int startA, int endA, int startB, int endB) {
+    // Red scoring tags: 30-33
+    public boolean canSeeRedScoring() {
         if (aprilTagProcessor == null) {
             return false;
         }
@@ -94,7 +85,70 @@ public class Arducam implements Mechanism {
                 continue;
             }
             int id = ((AprilTagSingleDetection) detection).id;
-            if ((id >= startA && id <= endA) || (id >= startB && id <= endB)) {
+            if (id >= 30 && id <= 33) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Blue scoring tags: 42-45
+    public boolean canSeeBlueScoring() {
+        if (aprilTagProcessor == null) {
+            return false;
+        }
+        List<AprilTagDetection> detections = aprilTagProcessor.getDetections();
+        if (detections == null || detections.isEmpty()) {
+            return false;
+        }
+        for (AprilTagDetection detection : detections) {
+            if (!(detection instanceof AprilTagSingleDetection)) {
+                continue;
+            }
+            int id = ((AprilTagSingleDetection) detection).id;
+            if (id >= 42 && id <= 45) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Red audience tags: 34-37
+    public boolean canSeeRedAudience() {
+        if (aprilTagProcessor == null) {
+            return false;
+        }
+        List<AprilTagDetection> detections = aprilTagProcessor.getDetections();
+        if (detections == null || detections.isEmpty()) {
+            return false;
+        }
+        for (AprilTagDetection detection : detections) {
+            if (!(detection instanceof AprilTagSingleDetection)) {
+                continue;
+            }
+            int id = ((AprilTagSingleDetection) detection).id;
+            if (id >= 34 && id <= 37) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Blue audience tags: 38-41
+    public boolean canSeeBlueAudience() {
+        if (aprilTagProcessor == null) {
+            return false;
+        }
+        List<AprilTagDetection> detections = aprilTagProcessor.getDetections();
+        if (detections == null || detections.isEmpty()) {
+            return false;
+        }
+        for (AprilTagDetection detection : detections) {
+            if (!(detection instanceof AprilTagSingleDetection)) {
+                continue;
+            }
+            int id = ((AprilTagSingleDetection) detection).id;
+            if (id >= 38 && id <= 41) {
                 return true;
             }
         }
