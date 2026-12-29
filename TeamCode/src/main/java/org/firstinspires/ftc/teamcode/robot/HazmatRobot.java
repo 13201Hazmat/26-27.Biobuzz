@@ -36,6 +36,7 @@ import dev.nextftc.robot.Mechanism;
 import dev.nextftc.robot.NextRobot;
 import dev.nextftc.robot.opmode.NextOpMode;
 import dev.nextftc.robot.opmode.NextUtility;
+import dev.nextftc.telemetry.Telemetry;
 
 public class HazmatRobot implements NextRobot {
 
@@ -204,11 +205,11 @@ public class HazmatRobot implements NextRobot {
 		int count = transfer.getCount();
 
 		if (count >= 4) {
-			launcher.autoSetVelocity(getPose());
+			launcher.autoSetVelocity(virtualPose);
 			setIntakeAndTransfer(3);
 			setIntakeAndTransfer(3);
 		} else if (count >= 2) {
-			launcher.autoSetVelocity(getPose());
+			launcher.autoSetVelocity(virtualPose);
 			setIntakeAndTransfer(2);
 		} else {
 			launcher.setIdle();
@@ -252,22 +253,19 @@ public class HazmatRobot implements NextRobot {
 		follower.manual(-gamepad.left_stick_y, -gamepad.left_stick_x, -gamepad.right_stick_x);
 	}
 
+	private Pose virtualPose;
+
 	@Override
 	public void periodic() {
+		getFollower().update();
 		setTargetPose(getPose());
 
-		if (!isUtilityOpMode()) {
-			updateStates();
-		}
+		Pose predicted = Calc.predict(getPose(), getVelocity(), 0.05);
+		virtualPose = Calc.calculateVirtualRobot(predicted, getVelocity());
 
-		if (Turret.AUTO_AIM) {
-			getTurret().trackGoal(TurretPoses.targetPose, Calc.predict(getPose(), getVelocity(), 0.05));
-		}
-
-		if (debugEnabled) {
-			debugAll();
-		}
-
-		getFollower().update();
+		if (!isUtilityOpMode()) updateStates();
+		if (Turret.AUTO_AIM) getTurret().trackGoal(TurretPoses.targetPose, virtualPose);
+		if (debugEnabled) debugAll();
+		Telemetry.log("SOTM RPM", Calc.getVelocity(virtualPose));
 	}
 }

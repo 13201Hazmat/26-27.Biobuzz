@@ -12,20 +12,22 @@ import org.firstinspires.ftc.teamcode.data.Config;
 import dev.nextftc.hardware.actuators.NextServo;
 import dev.nextftc.robot.Mechanism;
 import dev.nextftc.telemetry.Telemetry;
+
 public class Turret implements Mechanism {
 
 	public static double targetTurretAng = 0.0;
 	public static boolean AUTO_AIM = true;
 
 	private final NextServo leftTurretServo = new NextServo(
-		Config.leftTurretServoModule, Config.leftTurretServoPort, 0.001
+			Config.leftTurretServoModule, Config.leftTurretServoPort, 0.001
 	);
 	private final NextServo rightTurretServo = new NextServo(
-		Config.rightTurretServoModule, Config.rightTurretServoPort, 0.001
+			Config.rightTurretServoModule, Config.rightTurretServoPort, 0.001
 	);
 
 	private final double GEAR_RATIO = 0.9923076923;
 	private final double SERVO_RANGE = 337.25;
+	private final double MAX_ANGLE = SERVO_RANGE / GEAR_RATIO; // ~339.9 deg
 
 	private double curAngle = 0.0;
 	private double servoPos = 0.0;
@@ -59,7 +61,7 @@ public class Turret implements Mechanism {
 	}
 
 	public void setTurretAngle(double angle) {
-		targetTurretAng = normalizeAngle(angle);
+		targetTurretAng = avoidGap(normalizeAngle(angle));
 	}
 
 	public void setPositions(double p) {
@@ -76,7 +78,7 @@ public class Turret implements Mechanism {
 	}
 
 	private void track(Pose g, Pose r) {
-		targetTurretAng = normalizeAngle(Calc.turretKinematics(g, r));
+		targetTurretAng = avoidGap(normalizeAngle(Calc.turretKinematics(g, r)));
 	}
 
 	public void trackGoal(Pose goal, Pose robot) {
@@ -85,6 +87,11 @@ public class Turret implements Mechanism {
 
 	public double normalizeAngle(double angDeg) {
 		return ((angDeg % 360.0) + 360.0) % 360.0;
+	}
+
+	private double avoidGap(double angle) {
+		if (angle <= MAX_ANGLE) return angle;
+		return targetTurretAng < 180 ? 0 : MAX_ANGLE;
 	}
 
 	private double turretAngleToServo(double angle) {
