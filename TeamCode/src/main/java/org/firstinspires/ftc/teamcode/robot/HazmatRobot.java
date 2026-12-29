@@ -27,6 +27,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.mechanisms.Transfer;
+import org.firstinspires.ftc.teamcode.mechanisms.vision.Arducam;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.Set;
@@ -45,6 +46,7 @@ public class HazmatRobot implements NextRobot {
 	private Turret turret;
 	private final Launcher launcher;
 	private final Drivetrain drivetrain;
+	private final Arducam arducam;
 
 	private boolean isLaunching = false;
 	private boolean isTransferManual = false;
@@ -73,6 +75,7 @@ public class HazmatRobot implements NextRobot {
 		launcher = new Launcher();
 		turret = new Turret();
 		drivetrain = new Drivetrain();
+		arducam = new Arducam();
 	}
 
 	public Intake getIntake() {
@@ -93,6 +96,9 @@ public class HazmatRobot implements NextRobot {
 
 	public Drivetrain getDrivetrain() {
 		return drivetrain;
+	}
+	public Arducam getArducam() {
+		return arducam;
 	}
 
 	public Follower getFollower() {
@@ -121,7 +127,7 @@ public class HazmatRobot implements NextRobot {
 	@NonNull
 	@Override
 	public Set<Mechanism> getMechanisms() {
-		return Set.of(intake, transfer, launcher, turret, drivetrain);
+		return Set.of(intake, transfer, launcher, turret, drivetrain, arducam);
 	}
 
 	public void toggleManualTransfer() {
