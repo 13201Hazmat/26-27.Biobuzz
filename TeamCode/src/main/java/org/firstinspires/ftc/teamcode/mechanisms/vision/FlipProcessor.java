@@ -8,19 +8,20 @@ import android.graphics.Canvas;
 
 public class FlipProcessor implements VisionProcessor {
 
-    @Override
-    public void init(int width, int height, CameraCalibration calibration) {
-        // Initialization code if needed
-    }
+	@Override
+	public void init(int width, int height, CameraCalibration calibration) {
+		// Initialization code if needed
+	}
 
-    @Override
-    public Object processFrame(Mat frame, long captureTimeNanos) {
-        Core.flip(frame, frame, 0);
+	@Override
+	public Object processFrame(Mat frame, long captureTimeNanos) {
+		Core.flip(frame, frame, 0);
 
-        return null;
-    }
+		return null;
+	}
 
-    @Override
-    public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx, float scaleCanvasDensity, Object userContext) {
-    }
+	@Override
+	public void onDrawFrame(Canvas canvas, int onscreenWidth, int onscreenHeight, float scaleBmpPxToCanvasPx,
+		float scaleCanvasDensity, Object userContext) {
+	}
 }

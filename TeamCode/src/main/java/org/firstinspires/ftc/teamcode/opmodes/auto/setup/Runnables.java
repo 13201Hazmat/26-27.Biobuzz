@@ -58,10 +58,11 @@ public class Runnables {
 
 	public Command flowerIntakeAtSpeed(Path path, double speed) {
 		return sequential(
-					robot.getIntake().setRampDown(),
-				waitMs(50),
-				intake(
-					path.with(Constants.foresightConfig.maxPathSpeed.at(speed)))
+			robot.getIntake().setRampDown(),
+			waitMs(50),
+			intake(
+				path.with(Constants.foresightConfig.maxPathSpeed.at(speed))
+			)
 		);
 	}
 
@@ -146,7 +147,9 @@ public class Runnables {
 			paths.cp.afterCloseFlowerIntakePose, secondControl, paths.cp.beforeFarFlowerIntakePose
 		).linear(paths.cp.afterCloseFlowerIntakePose, paths.cp.beforeFarFlowerIntakePose);
 
-		final Path park = Paths.line(paths.cp.beforeFarFlowerIntakePose, paths.cp.frontLeavePose).linear(paths.cp.beforeFarFlowerIntakePose, paths.cp.frontLeavePose);
+		final Path park = Paths.line(paths.cp.beforeFarFlowerIntakePose, paths.cp.frontLeavePose).linear(
+			paths.cp.beforeFarFlowerIntakePose, paths.cp.frontLeavePose
+		);
 
 		return sequential(
 			instant(() -> robot.getTurret().setTurretAngle(242)),
@@ -169,18 +172,18 @@ public class Runnables {
 			intakeAtSpeed(paths.farFlowerPoses.beforeFarFlowerIntakePose_To_afterFarFlowerIntakePose(), 0.6),
 			launch(),
 			parallel(
-					move(far_To_Close),
-					sequential(
-						waitMs(1000),
-						robot.getIntake().setRampUp()
-					)
+				move(far_To_Close),
+				sequential(
+					waitMs(1000),
+					robot.getIntake().setRampUp()
+				)
 			),
 			flowerIntakeAtSpeed(
 				paths.closeFlowerPoses.beforeCloseFlowerIntakePose_To_afterCloseFlowerIntakePose(), 0.4
 			),
 			move(close_To_Far),
 			launch(),
-				move(park)
+			move(park)
 		);
 	}
 

@@ -165,12 +165,11 @@ public class HazmatRobot implements NextRobot {
 
 	public Command farInit() {
 		return parallel(
-				intake.setRampUp(),
-				launcher.closeGate(),
-				instant(() -> turret.setTurretAngle(242))
+			intake.setRampUp(),
+			launcher.closeGate(),
+			instant(() -> turret.setTurretAngle(242))
 		);
 	}
-
 
 	public void offAll() {
 		intake.off();
