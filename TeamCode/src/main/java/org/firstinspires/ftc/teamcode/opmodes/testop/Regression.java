@@ -8,7 +8,6 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.data.Calc;
-import org.firstinspires.ftc.teamcode.opmodes.auto.setup.PathsAndPoses;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 import org.opencv.core.Mat;
 

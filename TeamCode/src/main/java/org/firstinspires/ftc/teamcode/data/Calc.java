@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.data;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 
-import org.firstinspires.ftc.teamcode.opmodes.auto.setup.PathsAndPoses;
-
 import dev.nextftc.control.util.InterpolatingMap;
 
 public class Calc {
@@ -31,8 +29,8 @@ public class Calc {
 	}
 	public static double distance(Pose current) {
 		return Math.hypot(
-			PathsAndPoses.TurretPoses.targetPose.x() - current.x(),
-			PathsAndPoses.TurretPoses.targetPose.y() - current.y()
+			TurretPoses.targetPose.x() - current.x(),
+			TurretPoses.targetPose.y() - current.y()
 		) / 12;
 	}
 

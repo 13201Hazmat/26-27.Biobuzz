@@ -6,7 +6,7 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 
-import org.firstinspires.ftc.teamcode.opmodes.auto.setup.PathsAndPoses;
+import org.firstinspires.ftc.teamcode.data.TurretPoses;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
 import dev.nextftc.telemetry.Telemetry;
@@ -70,7 +70,7 @@ public class RobotTest extends NextOpMode {
 		Telemetry.log("Circle", "Open Launcher Gate");
 		Telemetry.log("Square", "Close Launcher Gate");
 		Telemetry.log("Left Trigger", "Debug");
-		telemetry.addData("Target Pose", PathsAndPoses.TurretPoses.targetPose);
+		telemetry.addData("Target Pose", TurretPoses.targetPose);
 		telemetry.addData("Odo", robot.getPose());
 		telemetry.update();
 
