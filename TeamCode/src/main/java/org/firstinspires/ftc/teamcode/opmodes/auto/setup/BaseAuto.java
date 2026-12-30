@@ -22,6 +22,7 @@ public abstract class BaseAuto extends NextOpMode {
 	public BaseAuto(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
+		Scheduler.reset();
 		this.c = new AutoCommands(this.robot);
 		robot.getTurret().setAutoAim(false);
 		robot.farInit().schedule();
@@ -41,7 +42,6 @@ public abstract class BaseAuto extends NextOpMode {
 
 	@Override
 	public void disabledPeriodic() {
-		robot.init().schedule();
 	}
 
 	@Override

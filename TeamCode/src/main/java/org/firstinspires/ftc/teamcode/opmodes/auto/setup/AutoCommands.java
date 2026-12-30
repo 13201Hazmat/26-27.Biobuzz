@@ -55,7 +55,7 @@ public class AutoCommands {
 	public Command launch() {
 		return sequential(
 			waitUntil(() -> robot.getLauncher().isReady()).raceWith(waitMs(1000)),
-			parallel(robot.getIntake().setForward(), robot.launch()),
+			robot.launch(),
 			waitMs(100)
 		);
 	}
