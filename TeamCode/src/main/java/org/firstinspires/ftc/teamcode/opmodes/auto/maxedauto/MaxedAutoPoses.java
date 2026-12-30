@@ -5,15 +5,17 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import org.firstinspires.ftc.teamcode.opmodes.auto.setup.CommonPoses;
+
 public class MaxedAutoPoses {
 	public final PoseFactory factory = PoseFactory.degrees();
-	public final Pose startingPose = factory.of(30.43, 7.48, 180);
-	public final Pose gardenIntakePose = factory.of(9.2, 7.48, 180);
-	public final Pose frontLeavePose = factory.of(7.5, 120.23, 0);
-	public final Pose beforeCloseFlowerIntakePose = factory.of(20.03, 46.64, 180);
-	public final Pose afterCloseFlowerIntakePose = factory.of(12, 46.64, 180);
-	public final Pose beforeFarFlowerIntakePose = factory.of(43, 117, 90);
-	public final Pose afterFarFlowerIntakePose = factory.of(43, 124.2, 90);
+	public final Pose startingPose = CommonPoses.startingPose;
+	public final Pose gardenIntakePose = CommonPoses.gardenIntakePose;
+	public final Pose frontLeavePose = CommonPoses.frontLeavePose;
+	public final Pose beforeCloseFlowerIntakePose = CommonPoses.beforeCloseFlowerIntakePose;
+	public final Pose afterCloseFlowerIntakePose = CommonPoses.afterCloseFlowerIntakePose;
+	public final Pose beforeFarFlowerIntakePose = CommonPoses.beforeFarFlowerIntakePose;
+	public final Pose afterFarFlowerIntakePose = CommonPoses.afterFarFlowerIntakePose;
 	final Pose firstControl = new Pose(7.41, 81.37);
 	final Pose secondControl = new Pose(28.77, 62.97);
 
@@ -30,8 +32,8 @@ public class MaxedAutoPoses {
 		beforeFarFlowerIntakePose, frontLeavePose
 	);
 
-	public final Pose shootControl = factory.of(34.54, 76.12, 0);
-	public final Pose shootPose = factory.of(35.75, 116, 90);
+	public final Pose shootControl = CommonPoses.shootControl;
+	public final Pose shootPose = CommonPoses.shootPose;
 
 	public final Path gardenIntakePose_To_shootPose() {
 		return Paths.curve(gardenIntakePose, shootControl, shootPose).linear(gardenIntakePose, shootPose);
