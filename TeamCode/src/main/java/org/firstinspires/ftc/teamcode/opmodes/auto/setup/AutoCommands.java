@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto.setup;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
@@ -15,7 +16,7 @@ import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 import java.util.function.BooleanSupplier;
 
 public class AutoCommands {
-	private HazmatRobot robot;
+	private final HazmatRobot robot;
 	public AutoCommands(HazmatRobot robot) {
 		this.robot = robot;
 	}
@@ -36,20 +37,18 @@ public class AutoCommands {
 	}
 
 	public Command moveAtSpeed(Path path, double speed) {
-		return move(path.with(Constants.foresightConfig.maxPathSpeed.at(speed)));
+		return move(atSpeed(path, speed));
 	}
 
 	public Command intakeAtSpeed(Path path, double speed) {
-		return intake(path.with(Constants.foresightConfig.maxPathSpeed.at(speed)));
+		return intake(atSpeed(path, speed));
 	}
 
 	public Command flowerIntakeAtSpeed(Path path, double speed) {
 		return sequential(
 			robot.getIntake().setRampDown(),
 			waitMs(50),
-			intake(
-				path.with(Constants.foresightConfig.maxPathSpeed.at(speed))
-			)
+			intakeAtSpeed(path, speed)
 		);
 	}
 
@@ -59,5 +58,13 @@ public class AutoCommands {
 			parallel(robot.getIntake().setForward(), robot.launch()),
 			waitMs(100)
 		);
+	}
+
+	public Command setTurretAngle(double angle) {
+		return instant(() -> robot.getTurret().setTurretAngle(angle));
+	}
+
+	private static Path atSpeed(Path path, double speed) {
+		return path.with(Constants.foresightConfig.maxPathSpeed.at(speed));
 	}
 }

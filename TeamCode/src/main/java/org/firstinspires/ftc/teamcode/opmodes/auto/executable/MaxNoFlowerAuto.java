@@ -30,7 +30,7 @@ public class MaxNoFlowerAuto extends NextOpMode {
 	public void start() {
 		robot.getFollower().setPose(runnables.paths.cp.startingPose);
 		robot.getTransfer().setCount(4);
-		runnables.preloadFarAuto();
+		runnables.preloadFarAuto().schedule();
 	}
 
 	@Override

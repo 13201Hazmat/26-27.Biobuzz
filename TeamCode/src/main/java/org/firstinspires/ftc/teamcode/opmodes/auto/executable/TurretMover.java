@@ -3,12 +3,8 @@ package org.firstinspires.ftc.teamcode.opmodes.auto.executable;
 import static com.pedropathing.ivy.commands.Commands.instant;
 
 import com.pedropathing.ivy.Command;
-import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.teamcode.data.Alliance;
-import org.firstinspires.ftc.teamcode.data.BallType;
 import org.firstinspires.ftc.teamcode.data.PoseStorage;
-import org.firstinspires.ftc.teamcode.opmodes.auto.setup.Runnables;
 import org.firstinspires.ftc.teamcode.robot.HazmatRobot;
 
 import dev.nextftc.robot.opmode.NextAutonomous;

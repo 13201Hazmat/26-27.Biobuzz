@@ -16,31 +16,26 @@ import dev.nextftc.robot.opmode.NextOpMode;
 @Disabled
 public abstract class BaseAuto extends NextOpMode {
 	protected final HazmatRobot robot;
-	protected Pose startingPose;
-	protected Command auto;
-	protected AutoCommands c;
+	protected final AutoCommands c;
+	private Command auto;
+
 	public BaseAuto(HazmatRobot robot) {
 		super(robot);
 		this.robot = robot;
-		c = new AutoCommands(this.robot);
+		this.c = new AutoCommands(this.robot);
 		robot.getTurret().setAutoAim(false);
 		robot.farInit().schedule();
 	}
 
-	protected void setStartingPose(Pose s) {
-		this.startingPose = s;
-	}
-	protected void setCommand(Command c) {
-		this.auto = c;
-	}
-
 	public abstract Command command();
+
 	public abstract Pose pose();
 
 	@Override
 	public void start() {
-		robot.getFollower().setPose(startingPose);
+		robot.getFollower().setPose(pose());
 		robot.getTransfer().setCount(4);
+		auto = command();
 		auto.schedule();
 	}
 
@@ -51,7 +46,6 @@ public abstract class BaseAuto extends NextOpMode {
 
 	@Override
 	public void periodic() {
-		robot.getFollower().update();
 		telemetry.addData("POSE", robot.getFollower().pose());
 		telemetry.addData("ALLIANCE", Alliance.currentAlliance);
 		telemetry.update();
